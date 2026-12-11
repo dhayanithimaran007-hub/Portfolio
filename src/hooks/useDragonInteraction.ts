@@ -133,7 +133,7 @@ export function useDragonInteraction() {
       st.prevNdc.copy(st.ndc)
       st.ndc.set(nx, ny)
       const dist = Math.hypot(nx - st.prevNdc.x, ny - st.prevNdc.y)
-      st.pointerSpeed = Math.min(2.2, st.pointerSpeed * 0.6 + dist * 26.0)
+      st.pointerSpeed = Math.min(1.1, st.pointerSpeed * 0.72 + dist * 11.0)
       st.pointerInWindow = true
       st.pointerDirty = true
     },

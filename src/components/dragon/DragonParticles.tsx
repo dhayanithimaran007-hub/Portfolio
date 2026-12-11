@@ -303,22 +303,22 @@ export function DragonParticles({
     emberMat.uniforms.uReducedMotion.value = reduced ? 1 : 0
     emberMat.uniforms.uPixelRatio.value = dpr
 
-    st.pointerSpeed *= Math.exp(-5.5 * dt)
+    st.pointerSpeed *= Math.exp(-4.5 * dt)
 
     // =========================================================================
     // 1. LIGHTWEIGHT PROXY RAYCASTER + SMOOTHED POINTER UNIFORMS (ZERO CPU LOOP)
     // =========================================================================
     let hitFound = false
     let cursorNearDragon = false
-    const fastLerp = 1 - Math.exp(-18 * dt)
-    const trailLerp = 1 - Math.exp(-6.2 * dt)
+    const fastLerp = 1 - Math.exp(-10.5 * dt)
+    const trailLerp = 1 - Math.exp(-4.2 * dt)
 
     if (st.pointerInWindow && !isLoginOpen) {
       cursorWorldTmp.set(st.ndc.x, st.ndc.y, 0.5).unproject(camera)
       cursorWorldTmp.sub(camera.position).normalize()
       const tPlane = (0.85 - camera.position.z) / (cursorWorldTmp.z || -1)
       cursorWorldTmp.multiplyScalar(tPlane).add(camera.position)
-      smoothCursorWorldRef.current.lerp(cursorWorldTmp, 1 - Math.exp(-14 * dt))
+      smoothCursorWorldRef.current.lerp(cursorWorldTmp, 1 - Math.exp(-10.0 * dt))
 
       if (st.pointerDirty) {
         st.pointerDirty = false
@@ -331,11 +331,11 @@ export function DragonParticles({
         } else {
           cachedHitFoundRef.current = false
           worldHitTmp.copy(smoothCursorWorldRef.current)
-          cachedCursorNearRef.current = Math.hypot(worldHitTmp.x - rootGroup.position.x, worldHitTmp.y) < 2.6
+          cachedCursorNearRef.current = Math.hypot(worldHitTmp.x - rootGroup.position.x, worldHitTmp.y) < 1.75
         }
       } else if (!cachedHitFoundRef.current) {
         worldHitTmp.copy(smoothCursorWorldRef.current)
-        cachedCursorNearRef.current = Math.hypot(worldHitTmp.x - rootGroup.position.x, worldHitTmp.y) < 2.6
+        cachedCursorNearRef.current = Math.hypot(worldHitTmp.x - rootGroup.position.x, worldHitTmp.y) < 1.75
       }
 
       hitFound = cachedHitFoundRef.current
@@ -353,7 +353,7 @@ export function DragonParticles({
         st.localHit.lerp(localHeadTmp, fastLerp)
       }
       headVelTmp.subVectors(st.localHit, st.localPrevHit)
-      st.localVelocity.lerp(headVelTmp, 1 - Math.exp(-12 * dt))
+      st.localVelocity.lerp(headVelTmp, 1 - Math.exp(-8.0 * dt))
       trailHeadRef.current.lerp(st.localHit, trailLerp)
 
       localBodyTmp.copy(worldHitTmp)
@@ -365,7 +365,7 @@ export function DragonParticles({
     } else {
       cachedHitFoundRef.current = false
       cachedCursorNearRef.current = false
-      st.localVelocity.multiplyScalar(Math.exp(-8.0 * dt))
+      st.localVelocity.multiplyScalar(Math.exp(-5.0 * dt))
       bodyVelTmp.multiplyScalar(0)
     }
 
@@ -375,29 +375,30 @@ export function DragonParticles({
       onDragonHoverChange?.(hitFound)
     }
 
-    const targetHoverEnergy = cursorNearDragon ? (hitFound ? 1.0 : 0.72) : 0
-    st.hoverEnergy += (targetHoverEnergy - st.hoverEnergy) * (1 - Math.exp(-8.5 * dt))
+    const targetHoverEnergy = cursorNearDragon ? (hitFound ? 1.0 : 0.45) : 0
+    const hoverRate = cursorNearDragon ? 6.0 : 3.8
+    st.hoverEnergy += (targetHoverEnergy - st.hoverEnergy) * (1 - Math.exp(-hoverRate * dt))
 
     const targetGlowEnergy = st.pointerInWindow && !isLoginOpen && !reduced ? 1 : 0
-    st.cursorGlowEnergy += (targetGlowEnergy - st.cursorGlowEnergy) * (1 - Math.exp(-7.5 * dt))
+    st.cursorGlowEnergy += (targetGlowEnergy - st.cursorGlowEnergy) * (1 - Math.exp(-5.5 * dt))
 
     if (glowMesh && glowMat) {
       glowMesh.position.copy(smoothCursorWorldRef.current)
       glowMesh.position.z = 1.25
-      glowMat.uniforms.uIntensity.value = st.cursorGlowEnergy * (hitFound ? 1.0 : 0.65)
+      glowMat.uniforms.uIntensity.value = st.cursorGlowEnergy * (hitFound ? 0.85 : 0.55)
     }
 
     headMat.uniforms.uPointerLocal.value.copy(st.localHit)
     headMat.uniforms.uPointerTrailLocal.value.copy(trailHeadRef.current)
     headMat.uniforms.uPointerVelLocal.value.copy(st.localVelocity)
     headMat.uniforms.uPointerActive.value = st.hoverEnergy
-    headMat.uniforms.uPointerSpeed.value = Math.min(1.5, st.pointerSpeed)
+    headMat.uniforms.uPointerSpeed.value = Math.min(1.0, st.pointerSpeed)
 
     bodyMat.uniforms.uPointerLocal.value.copy(smoothBodyHitRef.current)
     bodyMat.uniforms.uPointerTrailLocal.value.copy(trailBodyRef.current)
     bodyMat.uniforms.uPointerVelLocal.value.copy(bodyVelTmp)
-    bodyMat.uniforms.uPointerActive.value = st.hoverEnergy * 0.85
-    bodyMat.uniforms.uPointerSpeed.value = Math.min(1.5, st.pointerSpeed)
+    bodyMat.uniforms.uPointerActive.value = st.hoverEnergy * 0.68
+    bodyMat.uniforms.uPointerSpeed.value = Math.min(1.0, st.pointerSpeed)
 
     cursorRootTmp.copy(smoothCursorWorldRef.current)
     rootGroup.worldToLocal(cursorRootTmp)

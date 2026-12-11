@@ -71,50 +71,50 @@ export const dragonVertexShader = /* glsl */ `
       pos += swirled * (invAssemble * invAssemble * (2.2 + aSeed * 2.5));
     }
 
-    // 4. GPU spring-wake cursor repulsion + sweep momentum (zero CPU vertex loop or buffer upload)
+    // 4. Subtle electromagnetic field ripple + gentle spring-wake (stable silhouette, no boiling)
     vec3 deltaNow = pos - uPointerLocal;
     float dNow = length(deltaNow);
-    float falloffNow = smoothstep(0.92, 0.0, dNow);
+    float falloffNow = smoothstep(0.52, 0.0, dNow);
 
     vec3 deltaTrail = pos - uPointerTrailLocal;
     float dTrail = length(deltaTrail);
-    float falloffTrail = smoothstep(0.96, 0.0, dTrail);
+    float falloffTrail = smoothstep(0.56, 0.0, dTrail);
 
     float wakeStrength = uPointerActive * motion;
     vec3 radialDir = dNow > 0.0005 ? (deltaNow / dNow) : norm;
     vec3 trailDir = dTrail > 0.0005 ? (deltaTrail / dTrail) : norm;
 
-    float hoverPush = falloffNow * falloffNow * (0.14 + min(1.5, uPointerSpeed) * 0.14) * wakeStrength;
-    float trailPush = falloffTrail * falloffTrail * 0.095 * wakeStrength;
-    vec3 sweepWake = uPointerVelLocal * (falloffNow * 0.65 + falloffTrail * 0.45) * 3.8 * wakeStrength;
+    float hoverPush = falloffNow * falloffNow * (0.032 + min(1.0, uPointerSpeed) * 0.028) * wakeStrength;
+    float trailPush = falloffTrail * falloffTrail * 0.020 * wakeStrength;
+    vec3 sweepWake = uPointerVelLocal * (falloffNow * 0.55 + falloffTrail * 0.35) * 0.95 * wakeStrength;
 
     vec3 gpuOffset =
-      (radialDir * 0.76 + norm * 0.44) * hoverPush +
-      (trailDir * 0.65 + norm * 0.35) * trailPush +
+      (radialDir * 0.52 + norm * 0.48) * hoverPush +
+      (trailDir * 0.45 + norm * 0.45) * trailPush +
       sweepWake;
 
-    float cursorInfluence = max(falloffNow, falloffTrail * 0.72) * uPointerActive;
+    float cursorInfluence = max(falloffNow, falloffTrail * 0.65) * uPointerActive;
     vec3 toCursor = uPointerLocal - pos;
     vec3 swirlAxis = cross(normalize(toCursor + vec3(0.0001)), vec3(0.0, 0.0, 1.0));
-    gpuOffset += swirlAxis * sin(dNow * 10.0 - uTime * 7.5) * 0.028 * cursorInfluence * motion;
-    gpuOffset += norm * sin(dNow * 14.0 - uTime * 9.0) * 0.018 * cursorInfluence * (0.4 + uPointerSpeed) * motion;
+    gpuOffset += swirlAxis * sin(dNow * 4.2 - uTime * 2.5) * 0.006 * cursorInfluence * motion;
+    gpuOffset += norm * sin(dNow * 5.2 - uTime * 3.2) * 0.008 * cursorInfluence * (0.55 + uPointerSpeed * 0.45) * motion;
 
-    // 5. Click shockwave ring
+    // 5. Controlled click energy wave across scales
     float burstGlow = 0.0;
     if (uBurstProgress > 0.001 && uBurstProgress < 0.999) {
-      float ringRadius = uBurstProgress * 3.8;
+      float ringRadius = uBurstProgress * 3.6;
       float ringDist = abs(distance(position, uBurstCenter) - ringRadius);
       float ringMask = smoothstep(0.55, 0.0, ringDist) * (1.0 - uBurstProgress);
       vec3 bDelta = position - uBurstCenter;
       float bLen = length(bDelta) + 0.001;
-      gpuOffset += ((bDelta / bLen) * 0.62 + norm * 0.55) * ringMask * 0.19 * motion;
-      burstGlow = ringMask * 1.15;
+      gpuOffset += ((bDelta / bLen) * 0.42 + norm * 0.58) * ringMask * 0.075 * motion;
+      burstGlow = ringMask * 0.65;
     }
 
     float offsetLen = length(gpuOffset);
-    if (offsetLen > 0.36) {
-      gpuOffset *= (0.36 / offsetLen);
-      offsetLen = 0.36;
+    if (offsetLen > 0.085) {
+      gpuOffset *= (0.085 / offsetLen);
+      offsetLen = 0.085;
     }
     pos += gpuOffset;
 
@@ -142,14 +142,14 @@ export const dragonVertexShader = /* glsl */ `
     float scaleBreathGlow = (0.91 + 0.11 * sin(uTime * 1.15 - pos.y * 0.72 + scalePhase * 0.65)) * motion +
       (1.0 - motion);
     float flicker = 0.92 + 0.08 * sin(uTime * (2.6 + aSeed * 3.5) + aSeed * 43.0) * motion;
-    float visibility = smoothstep(0.05, 0.28, lightEnergy + cursorInfluence * 0.45 + burstGlow);
+    float visibility = smoothstep(0.05, 0.28, lightEnergy + cursorInfluence * 0.22 + burstGlow * 0.6);
     // Keep armored scale plates & rims cohesive rather than puncturing them with random stipple holes
     float scaleSolid = smoothstep(0.32, 0.72, ao + scaleEdge * 0.65);
     float stippleKeep = mix(step(0.22 - lightEnergy * 0.36, stipple), 1.0, max(scaleSolid, smoothstep(0.22, 0.58, lightEnergy)));
     float assembleFade = smoothstep(0.0, 0.35, uAssemble + aSeed * 0.15);
 
-    vHeat = clamp((lightEnergy * 0.74 + ridge * 0.40 + partGlow * 0.26) * scaleBreathGlow + cursorInfluence * 0.52 + burstGlow, 0.0, 1.42);
-    vCursorGlow = clamp(cursorInfluence + burstGlow + offsetLen * 1.5, 0.0, 1.25);
+    vHeat = clamp((lightEnergy * 0.74 + ridge * 0.40 + partGlow * 0.26) * scaleBreathGlow + cursorInfluence * 0.24 + burstGlow * 0.65, 0.0, 1.42);
+    vCursorGlow = clamp(cursorInfluence * 0.68 + burstGlow * 0.75 + offsetLen * 2.2, 0.0, 1.0);
     vScaleRim = clamp(scaleEdge * ao, 0.0, 1.0);
     vAlpha = clamp(frontMask * visibility * stippleKeep * flicker * assembleFade * 0.96, 0.0, 1.0);
 
@@ -157,7 +157,7 @@ export const dragonVertexShader = /* glsl */ `
     gl_Position = projectionMatrix * mvPosition;
 
     float baseSize = mix(1.48, 2.74, clamp(ridge * 0.54 + partGlow * 0.28 + scaleEdge * 0.26, 0.0, 1.0));
-    baseSize += cursorInfluence * 1.05 + burstGlow * 1.10;
+    baseSize += cursorInfluence * 0.35 + burstGlow * 0.55;
     float perspectiveSize = baseSize * (6.2 / max(1.5, -mvPosition.z)) * uPixelRatio;
     gl_PointSize = clamp(perspectiveSize * step(0.08, vAlpha), 0.0, 8.8);
   }
@@ -278,9 +278,9 @@ export const emberVertexShader = /* glsl */ `
         vec2 dXY = pos.xy - uPointerRoot.xy;
         float dzScaled = (pos.z - uPointerRoot.z) * 0.45;
         float dSq = dot(dXY, dXY) + dzScaled * dzScaled;
-        if (dSq < 1.25) {
+        if (dSq < 0.7225) {
           float d = sqrt(dSq) + 0.001;
-          float push = (1.0 - d / 1.12) * 0.42 * uPointerGlow;
+          float push = (1.0 - d / 0.85) * 0.14 * uPointerGlow;
           pos.xy += (dXY / d) * push;
         }
       }
