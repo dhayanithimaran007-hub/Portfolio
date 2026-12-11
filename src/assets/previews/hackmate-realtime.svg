@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 540" fill="none">
+  <rect width="840" height="540" fill="#050505"/>
+  <rect x="40" y="42" width="760" height="456" rx="18" fill="#10091B" stroke="#302044"/>
+  <text x="72" y="92" fill="#B66AFF" font-family="monospace" font-size="14" letter-spacing="2">HACKMATEX // DEVELOPER COLLABORATION FLOW</text>
+  <rect x="72" y="132" width="332" height="154" rx="12" fill="#0B0B12" stroke="#7800FF" stroke-opacity="0.6"/>
+  <text x="98" y="172" fill="#D6B5FF" font-family="monospace" font-size="12">SKILL DISCOVERY</text>
+  <text x="98" y="210" fill="#F5F2FF" font-family="sans-serif" font-size="24" font-weight="600">Role Compatibility</text>
+  <text x="98" y="246" fill="#9993A8" font-family="sans-serif" font-size="15">Match by AI, Frontend, Backend &amp; UI focus</text>
+  <rect x="436" y="132" width="332" height="154" rx="12" fill="#0B0B12" stroke="#302044"/>
+  <text x="462" y="172" fill="#B66AFF" font-family="monospace" font-size="12">STATEFUL BACKEND</text>
+  <text x="462" y="210" fill="#F5F2FF" font-family="sans-serif" font-size="24" font-weight="600">Supabase + Postgres</text>
+  <text x="462" y="246" fill="#9993A8" font-family="sans-serif" font-size="15">Real-time team formation over WebSockets</text>
+  <rect x="72" y="314" width="696" height="142" rx="12" fill="#0B0B12" stroke="#302044"/>
+  <text x="98" y="358" fill="#F5F2FF" font-family="sans-serif" font-size="22" font-weight="600">Live Deployment: hackmatex.vercel.app</text>
+  <text x="98" y="394" fill="#9993A8" font-family="monospace" font-size="13">Built cleanly with React &bull; Vite &bull; Tailwind CSS &bull; Supabase &bull; WebSockets</text>
+  <text x="98" y="424" fill="#D6B5FF" font-family="monospace" font-size="12">PUBLIC FULL-STACK DEMO ACTIVE</text>
+</svg>

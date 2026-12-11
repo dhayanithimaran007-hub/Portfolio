@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 540" fill="none">
+  <rect width="840" height="540" fill="#050505"/>
+  <path d="M0 90H840M0 180H840M0 270H840M0 360H840M0 450H840M140 0V540M280 0V540M420 0V540M560 0V540M700 0V540" stroke="#302044" stroke-opacity="0.35"/>
+  <rect x="38" y="36" width="764" height="58" rx="10" fill="#10091B" stroke="#302044"/>
+  <circle cx="66" cy="65" r="6" fill="#7800FF"/>
+  <text x="86" y="70" fill="#F5F2FF" font-family="monospace" font-size="16" letter-spacing="3">HACKMATEX // SKILL-BASED TEAM FORMATION</text>
+  <rect x="615" y="51" width="166" height="28" rx="6" fill="#7800FF" fill-opacity="0.22" stroke="#B66AFF"/>
+  <text x="633" y="69" fill="#D6B5FF" font-family="monospace" font-size="12" letter-spacing="1.5">HACKMATEX.VERCEL.APP</text>
+  <rect x="44" y="128" width="234" height="360" rx="16" fill="#10091B" stroke="#302044"/>
+  <text x="68" y="164" fill="#B66AFF" font-family="monospace" font-size="12" letter-spacing="2">01 / PROFILE INDEX</text>
+  <rect x="68" y="192" width="186" height="44" rx="8" fill="#0B0B12" stroke="#302044"/>
+  <text x="84" y="219" fill="#F5F2FF" font-family="monospace" font-size="13">AI / ML &amp; PYTHON</text>
+  <rect x="68" y="250" width="186" height="44" rx="8" fill="#0B0B12" stroke="#302044"/>
+  <text x="84" y="277" fill="#F5F2FF" font-family="monospace" font-size="13">REACT / TYPESCRIPT</text>
+  <rect x="68" y="308" width="186" height="44" rx="8" fill="#0B0B12" stroke="#302044"/>
+  <text x="84" y="335" fill="#F5F2FF" font-family="monospace" font-size="13">BACKEND / POSTGRES</text>
+  <text x="68" y="446" fill="#9993A8" font-family="monospace" font-size="11">SUPABASE AUTH + SQL</text>
+  <rect x="303" y="128" width="234" height="360" rx="16" fill="#10091B" stroke="#B66AFF" stroke-opacity="0.65"/>
+  <text x="327" y="164" fill="#D6B5FF" font-family="monospace" font-size="12" letter-spacing="2">02 / MATCH ENGINE</text>
+  <circle cx="420" cy="285" r="76" stroke="#7800FF" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="8 6"/>
+  <circle cx="420" cy="285" r="46" fill="#7800FF" fill-opacity="0.22" stroke="#D6B5FF" stroke-width="2"/>
+  <text x="382" y="290" fill="#F5F2FF" font-family="monospace" font-size="13" font-weight="600">SKILL SYNC</text>
+  <text x="327" y="446" fill="#9993A8" font-family="monospace" font-size="11">REALTIME WEBSOCKETS</text>
+  <rect x="562" y="128" width="234" height="360" rx="16" fill="#10091B" stroke="#302044"/>
+  <text x="586" y="164" fill="#B66AFF" font-family="monospace" font-size="12" letter-spacing="2">03 / TEAM ROOM</text>
+  <rect x="586" y="198" width="186" height="72" rx="10" fill="#0B0B12" stroke="#7800FF" stroke-opacity="0.55"/>
+  <text x="604" y="228" fill="#F5F2FF" font-family="sans-serif" font-size="16" font-weight="600">4 Builders Matched</text>
+  <text x="604" y="252" fill="#D6B5FF" font-family="monospace" font-size="11">ML + FULL-STACK + UI</text>
+  <rect x="586" y="294" width="186" height="114" rx="10" fill="#0B0B12" stroke="#302044"/>
+  <text x="604" y="328" fill="#F5F2FF" font-family="monospace" font-size="11">STACK VERIFIED:</text>
+  <text x="604" y="352" fill="#9993A8" font-family="monospace" font-size="11">React &bull; Vite</text>
+  <text x="604" y="374" fill="#9993A8" font-family="monospace" font-size="11">Tailwind CSS &bull; Supabase</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 540" fill="none">
+  <rect width="840" height="540" fill="#050505"/>
+  <rect x="40" y="42" width="760" height="456" rx="18" fill="#10091B" stroke="#302044"/>
+  <text x="72" y="92" fill="#D6B5FF" font-family="monospace" font-size="14" letter-spacing="2">SMART CAMPUS // DESKTOP WORKFLOW ENGINE</text>
+  <rect x="72" y="132" width="696" height="92" rx="12" fill="#0B0B12" stroke="#7800FF" stroke-opacity="0.6"/>
+  <text x="98" y="168" fill="#B66AFF" font-family="monospace" font-size="12">01 // JAVA SWING UI LAYER</text>
+  <text x="98" y="198" fill="#F5F2FF" font-family="sans-serif" font-size="18">Structured intake screens with authenticated Student, Staff &amp; Admin portals</text>
+  <rect x="72" y="242" width="696" height="92" rx="12" fill="#0B0B12" stroke="#302044"/>
+  <text x="98" y="278" fill="#D6B5FF" font-family="monospace" font-size="12">02 // PRIORITY ROUTING LOGIC</text>
+  <text x="98" y="308" fill="#F5F2FF" font-family="sans-serif" font-size="18">Ranks urgency levels so critical campus repairs escalate ahead of routine tickets</text>
+  <rect x="72" y="352" width="696" height="92" rx="12" fill="#0B0B12" stroke="#302044"/>
+  <text x="98" y="388" fill="#B66AFF" font-family="monospace" font-size="12">03 // RELATIONAL MYSQL SCHEMA</text>
+  <text x="98" y="418" fill="#F5F2FF" font-family="sans-serif" font-size="18">ACID complaint logging, role permissions &amp; persistent status history</text>
+</svg>

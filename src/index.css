@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@import "./styles/dragon.css";
+@import "./styles/spiral.css";
+@import "./styles/holo.css";
+
+@theme static {
+  --color-canvas: #050505;
+  --color-night: #0B0B12;
+  --color-panel: #10091B;
+  --color-violet: #7800FF;
+  --color-lavender: #B66AFF;
+  --color-lilac: #D6B5FF;
+  --color-snow: #F5F2FF;
+  --color-muted: #9993A8;
+  --color-border: #302044;
+}
+
+:root {
+  --frame-line: #302044;
+  --hero-gutter: clamp(1.5rem, 5.25vw, 5.25rem);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+:focus-visible {
+  outline: 2px solid #B66AFF;
+  outline-offset: 4px;
+}
+
+.hero-stage {
+  min-height: 100svh;
+  isolation: isolate;
+}
+
+.hero-render > div {
+  background-color: #050505;
+}

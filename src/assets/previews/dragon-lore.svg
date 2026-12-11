@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 540" fill="none">
+  <rect width="840" height="540" fill="#050505"/>
+  <path d="M0 90H840M0 180H840M0 270H840M0 360H840M0 450H840M140 0V540M280 0V540M420 0V540M560 0V540M700 0V540" stroke="#302044" stroke-opacity="0.35"/>
+  <rect x="38" y="36" width="764" height="58" rx="10" fill="#10091B" stroke="#302044"/>
+  <circle cx="66" cy="65" r="6" fill="#B66AFF"/>
+  <text x="86" y="70" fill="#F5F2FF" font-family="monospace" font-size="16" letter-spacing="3">DRAGON LORE // NEON VIOLET WEBGL ENGINE</text>
+  <circle cx="290" cy="306" r="145" stroke="#302044" stroke-dasharray="6 6"/>
+  <circle cx="290" cy="306" r="95" stroke="#7800FF" stroke-opacity="0.65"/>
+  <circle cx="290" cy="306" r="42" fill="#7800FF" fill-opacity="0.22" stroke="#B66AFF"/>
+  <circle cx="235" cy="272" r="4.5" fill="#D6B5FF"/>
+  <circle cx="345" cy="272" r="4.5" fill="#D6B5FF"/>
+  <circle cx="290" cy="220" r="3.5" fill="#B66AFF"/>
+  <circle cx="290" cy="388" r="3.5" fill="#B66AFF"/>
+  <circle cx="212" cy="340" r="2.5" fill="#7800FF"/>
+  <circle cx="370" cy="336" r="2.5" fill="#7800FF"/>
+  <text x="234" y="311" fill="#F5F2FF" font-family="monospace" font-size="13">60K PARTICLES</text>
+  <rect x="492" y="132" width="304" height="346" rx="16" fill="#10091B" stroke="#302044"/>
+  <text x="518" y="168" fill="#B66AFF" font-family="monospace" font-size="12" letter-spacing="2">RENDER &amp; PHYSICS PIPELINE</text>
+  <rect x="518" y="198" width="252" height="54" rx="8" fill="#0B0B12" stroke="#7800FF" stroke-opacity="0.6"/>
+  <text x="536" y="222" fill="#F5F2FF" font-family="monospace" font-size="12">PROCEDURAL DRAGON SDF</text>
+  <text x="536" y="240" fill="#9993A8" font-family="monospace" font-size="10">Hybrid eyeball, jaw &amp; fang meshes</text>
+  <rect x="518" y="268" width="252" height="54" rx="8" fill="#0B0B12" stroke="#302044"/>
+  <text x="536" y="292" fill="#F5F2FF" font-family="monospace" font-size="12">CUSTOM GLSL SHADERS</text>
+  <text x="536" y="310" fill="#9993A8" font-family="monospace" font-size="10">Violet rim, stipple &amp; neon iris glow</text>
+  <rect x="518" y="338" width="252" height="54" rx="8" fill="#0B0B12" stroke="#302044"/>
+  <text x="536" y="362" fill="#F5F2FF" font-family="monospace" font-size="12">SPRING-DAMPER PHYSICS</text>
+  <text x="536" y="380" fill="#9993A8" font-family="monospace" font-size="10">Raycaster tracking &amp; burst impulse</text>
+  <text x="518" y="438" fill="#D6B5FF" font-family="monospace" font-size="11">THREE.JS &bull; R3F &bull; GLSL &bull; FRAMER</text>
+</svg>

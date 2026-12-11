@@ -1,0 +1,142 @@
+:root {
+  --dl-bg: #050505;
+  --dl-secondary: #0B0B12;
+  --dl-card: #10091B;
+  --dl-accent: #7800FF;
+  --dl-lavender: #B66AFF;
+  --dl-light-purple: #D6B5FF;
+  --dl-text: #F5F2FF;
+  --dl-text-secondary: #9993A8;
+  --dl-border: #302044;
+  --dl-glow: rgba(120, 0, 255, 0.35);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  background-color: #050505;
+  color: #F5F2FF;
+  font-family: 'Anybody', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-stretch: 100%;
+  font-variation-settings: 'wdth' 100, 'wght' 420;
+  overflow-x: clip;
+}
+
+.portfolio-heading-gradient {
+  background: linear-gradient(180deg, #F5F2FF 24%, #D6B5FF 64%, #7800FF 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Wide bold display style for major portfolio section headings */
+.font-display {
+  font-family: 'Anybody', system-ui, sans-serif;
+  font-stretch: 112%;
+  font-variation-settings: 'wdth' 112, 'wght' 760;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+/* Condensed heavy display style for hero & 3D spiral titles */
+.font-display-condensed {
+  font-family: 'Anybody', system-ui, sans-serif;
+  font-stretch: 72%;
+  font-variation-settings: 'wdth' 72, 'wght' 780;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+}
+
+/* Technical metadata labels & tabular counters rendered in condensed Anybody Variable */
+.font-tech {
+  font-family: 'Anybody', system-ui, sans-serif;
+  font-stretch: 86%;
+  font-variation-settings: 'wdth' 86, 'wght' 540;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Deep obsidian backdrop with restrained neon-purple atmospheric depth behind the dragon */
+.dragon-stage-glow {
+  background:
+    radial-gradient(
+      ellipse 52% 58% at 50% 50%,
+      rgba(120, 0, 255, 0.16) 0%,
+      rgba(16, 9, 27, 0.58) 44%,
+      rgba(11, 11, 18, 0.90) 76%,
+      #050505 100%
+    ),
+    radial-gradient(
+      circle at 50% 42%,
+      rgba(182, 106, 255, 0.08) 0%,
+      transparent 48%
+    );
+}
+
+/* Dark obsidian-violet glass surface for cards and panels */
+.cyber-surface-card {
+  background: linear-gradient(160deg, rgba(16, 9, 27, 0.96) 0%, rgba(11, 11, 18, 0.98) 100%);
+}
+
+/* Subtle top ambient sheen for major portfolio sections */
+.cyber-nebula-backdrop {
+  background-image:
+    radial-gradient(ellipse 68% 42% at 50% 0%, rgba(120, 0, 255, 0.08), transparent 72%);
+}
+
+/* Subtle hairline technical grid in deep violet border tone */
+.portfolio-grid-subtle {
+  background-image:
+    linear-gradient(to right, rgba(48, 32, 68, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(48, 32, 68, 0.28) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Crisp custom scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #302044;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #7800FF;
+}
+
+@keyframes cyber-pulse {
+  0%, 100% {
+    opacity: 0.95;
+    box-shadow: 0 0 8px rgba(182, 106, 255, 0.65);
+  }
+  50% {
+    opacity: 0.45;
+    box-shadow: 0 0 2px rgba(120, 0, 255, 0.35);
+  }
+}
+
+.tech-dot {
+  animation: cyber-pulse 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tech-dot {
+    animation: none;
+  }
+}

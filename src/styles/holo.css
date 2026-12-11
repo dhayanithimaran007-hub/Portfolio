@@ -1,0 +1,199 @@
+/* Futuristic Holographic & Editorial Container System — Neon Purple Identity */
+
+:root {
+  --holo-bg: #050505;
+  --holo-secondary: #0b0b12;
+  --holo-purple: #7800ff;
+  --holo-lavender: #b66aff;
+  --holo-lilac: #d6b5ff;
+  --holo-ink: #f5f2ff;
+  --holo-muted: #9993a8;
+  --holo-hairline: rgba(182, 106, 255, 0.22);
+}
+
+/* Open gradient-fade glass plane without rigid closed borders */
+.holo-plane {
+  position: relative;
+  background: linear-gradient(
+    148deg,
+    rgba(22, 11, 38, 0.56) 0%,
+    rgba(11, 11, 18, 0.34) 55%,
+    rgba(5, 5, 5, 0.14) 100%
+  );
+  backdrop-filter: blur(16px) saturate(1.25);
+  box-shadow:
+    inset 0 1px 0 rgba(214, 181, 255, 0.14),
+    inset 1px 0 0 rgba(182, 106, 255, 0.08),
+    0 24px 54px -28px rgba(120, 0, 255, 0.26);
+}
+
+/* Chamfered diagonal edge container using an inset pseudo-border ring */
+.holo-chamfer {
+  position: relative;
+  background: linear-gradient(
+    155deg,
+    rgba(20, 10, 34, 0.72) 0%,
+    rgba(11, 11, 18, 0.52) 60%,
+    rgba(5, 5, 5, 0.28) 100%
+  );
+  clip-path: polygon(
+    0 14px,
+    14px 0,
+    100% 0,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    0 100%
+  );
+  backdrop-filter: blur(16px) saturate(1.3);
+}
+
+.holo-chamfer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(182, 106, 255, 0.42) 0%,
+    rgba(120, 0, 255, 0.14) 38%,
+    rgba(48, 32, 68, 0.08) 68%,
+    rgba(214, 181, 255, 0.28) 100%
+  );
+  padding: 1px;
+  clip-path: inherit;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 280ms ease;
+  opacity: 0.78;
+}
+
+.holo-chamfer:hover::after {
+  opacity: 1;
+}
+
+/* Subtle open corner alignment brackets (no enclosing rectangle) */
+.holo-reticle {
+  position: relative;
+}
+
+.holo-reticle::before,
+.holo-reticle::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  transition: width 260ms ease, height 260ms ease, border-color 260ms ease;
+}
+
+.holo-reticle::before {
+  top: 0;
+  left: 0;
+  border-top: 1px solid rgba(182, 106, 255, 0.7);
+  border-left: 1px solid rgba(182, 106, 255, 0.7);
+}
+
+.holo-reticle::after {
+  right: 0;
+  bottom: 0;
+  border-right: 1px solid rgba(120, 0, 255, 0.55);
+  border-bottom: 1px solid rgba(120, 0, 255, 0.55);
+}
+
+.holo-reticle:hover::before,
+.holo-reticle:hover::after {
+  width: 22px;
+  height: 22px;
+  border-color: #d6b5ff;
+}
+
+/* Horizontal and vertical glowing hairline beam separators */
+.holo-beam-h {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(120, 0, 255, 0.38) 18%,
+    rgba(182, 106, 255, 0.72) 50%,
+    rgba(120, 0, 255, 0.38) 82%,
+    transparent 100%
+  );
+}
+
+.holo-beam-left {
+  background: linear-gradient(
+    90deg,
+    rgba(182, 106, 255, 0.65) 0%,
+    rgba(120, 0, 255, 0.25) 45%,
+    transparent 100%
+  );
+}
+
+.holo-beam-v {
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(182, 106, 255, 0.72) 0%,
+    rgba(120, 0, 255, 0.35) 55%,
+    transparent 100%
+  );
+}
+
+/* Soft holographic aura wash without harsh box outlines or heavy filter blur */
+.holo-ambient-orb {
+  background: radial-gradient(
+    circle at center,
+    rgba(120, 0, 255, 0.18) 0%,
+    rgba(182, 106, 255, 0.08) 32%,
+    rgba(120, 0, 255, 0.025) 56%,
+    transparent 76%
+  );
+}
+
+/* Pointer-following radial light overlay driven by HoloSurface CSS vars */
+.holo-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.holo-spotlight > .holo-spotlight-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--spot-opacity, 0);
+  background: radial-gradient(
+    320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(182, 106, 255, 0.15),
+    rgba(120, 0, 255, 0.05) 45%,
+    transparent 74%
+  );
+  transition: opacity 280ms ease;
+}
+
+@keyframes holo-float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.holo-float {
+  animation: holo-float-slow 6.5s ease-in-out infinite;
+}
+
+.holo-float-delayed {
+  animation: holo-float-slow 7.8s ease-in-out 1.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo-float,
+  .holo-float-delayed {
+    animation: none;
+  }
+}

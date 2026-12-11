@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 540" fill="none">
+  <rect width="840" height="540" fill="#050505"/>
+  <rect x="40" y="42" width="760" height="456" rx="18" fill="#10091B" stroke="#302044"/>
+  <text x="72" y="92" fill="#B66AFF" font-family="monospace" font-size="14" letter-spacing="2">DRAGON LORE // INTERACTIVE MOUSE &amp; GAZE PHYSICS</text>
+  <rect x="72" y="132" width="332" height="320" rx="14" fill="#0B0B12" stroke="#302044"/>
+  <text x="98" y="172" fill="#D6B5FF" font-family="monospace" font-size="12">TRACKING KINEMATICS</text>
+  <text x="98" y="216" fill="#F5F2FF" font-family="sans-serif" font-size="22" font-weight="600">&plusmn;12&deg; Head Yaw</text>
+  <text x="98" y="250" fill="#F5F2FF" font-family="sans-serif" font-size="22" font-weight="600">&plusmn;7&deg; Head Pitch</text>
+  <text x="98" y="284" fill="#F5F2FF" font-family="sans-serif" font-size="22" font-weight="600">&plusmn;3&deg; Neck Follow</text>
+  <text x="98" y="338" fill="#9993A8" font-family="sans-serif" font-size="14">Synchronized neon-violet irises +</text>
+  <text x="98" y="362" fill="#9993A8" font-family="sans-serif" font-size="14">periodic natural blinking</text>
+  <rect x="436" y="132" width="332" height="320" rx="14" fill="#0B0B12" stroke="#302044"/>
+  <text x="462" y="172" fill="#B66AFF" font-family="monospace" font-size="12">GPU &amp; SPRING ENGINE</text>
+  <text x="462" y="216" fill="#F5F2FF" font-family="sans-serif" font-size="22" font-weight="600">Raycaster Hit</text>
+  <text x="462" y="250" fill="#F5F2FF" font-family="sans-serif" font-size="22" font-weight="600">Radial Swirl</text>
+  <text x="462" y="284" fill="#F5F2FF" font-family="sans-serif" font-size="22" font-weight="600">Shockwave Click</text>
+  <text x="462" y="338" fill="#9993A8" font-family="sans-serif" font-size="14">Graceful leave recovery &amp;</text>
+  <text x="462" y="362" fill="#9993A8" font-family="sans-serif" font-size="14">touch fallback preserved</text>
+</svg>

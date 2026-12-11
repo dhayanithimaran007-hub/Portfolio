@@ -1,0 +1,371 @@
+import { ArrowUpRight, ChevronLeft, ChevronRight, FolderGit2, Info, Sparkles, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { HoloSurface } from '../common/HoloSurface'
+import { SPIRAL_PROJECTS } from './spiralConfig'
+
+interface ProjectCaseOverlayProps {
+  openIndex: number | null
+  slotRef: React.RefObject<HTMLDivElement | null>
+  webglFailed: boolean
+  onClose: () => void
+  onPrev: () => void
+  onNext: () => void
+  onJumpToHeroDragon: (sectionId: string) => void
+}
+
+function AnimatedStatValue({ rawValue, triggerKey }: { rawValue: string; triggerKey: number }) {
+  const [animatedState, setAnimatedState] = useState<{ key: number; text: string } | null>(null)
+
+  useEffect(() => {
+    const match = rawValue.match(/^([^0-9.-]*)(-?\d+(?:\.\d+)?)(.*)$/)
+    if (!match || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return
+    }
+
+    const prefix = match[1]
+    const num = Number.parseFloat(match[2])
+    const suffix = match[3]
+    const decimals = match[2].includes('.') ? match[2].split('.')[1].length : 0
+
+    let rafId = 0
+    const delayMs = 420
+    const durationMs = 900
+    const startWall = performance.now()
+
+    const tick = (now: number) => {
+      const elapsed = now - startWall - delayMs
+      if (elapsed < 0) {
+        setAnimatedState({ key: triggerKey, text: `${prefix}${(0).toFixed(decimals)}${suffix}` })
+        rafId = requestAnimationFrame(tick)
+        return
+      }
+      const t = Math.min(1, elapsed / durationMs)
+      const eased = 1 - Math.pow(1 - t, 3)
+      const currentVal = num * eased
+      setAnimatedState({
+        key: triggerKey,
+        text: t < 1 ? `${prefix}${currentVal.toFixed(decimals)}${suffix}` : rawValue,
+      })
+      if (t < 1) {
+        rafId = requestAnimationFrame(tick)
+      }
+    }
+
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
+  }, [rawValue, triggerKey])
+
+  return <>{animatedState && animatedState.key === triggerKey ? animatedState.text : rawValue}</>
+}
+
+export function ProjectCaseOverlay({
+  openIndex,
+  slotRef,
+  webglFailed,
+  onClose,
+  onPrev,
+  onNext,
+  onJumpToHeroDragon,
+}: ProjectCaseOverlayProps) {
+  const [previewState, setPreviewState] = useState<{
+    key: number | null
+    mode: 'primary' | 'secondary'
+  }>({ key: null, mode: 'primary' })
+  const isOpen = openIndex !== null
+  const activeMeta = openIndex !== null ? SPIRAL_PROJECTS[openIndex] : SPIRAL_PROJECTS[0]
+  const { project } = activeMeta
+  const previewMode = previewState.key === openIndex ? previewState.mode : 'primary'
+
+  useEffect(() => {
+    if (!isOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault()
+        onPrev()
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault()
+        onNext()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, onClose, onPrev, onNext])
+
+  const totalStr = String(SPIRAL_PROJECTS.length).padStart(2, '0')
+  const caseStr = String((openIndex ?? 0) + 1).padStart(2, '0')
+  const itemDelay = (idx: number) => (isOpen ? `${idx * 55 + 320}ms` : '0ms')
+
+  return (
+    <div
+      role="dialog"
+      aria-modal={isOpen ? 'true' : undefined}
+      aria-label={isOpen ? `${project.name} case study` : undefined}
+      aria-hidden={!isOpen}
+      inert={!isOpen ? true : undefined}
+      data-open={isOpen ? 'true' : 'false'}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+      className="vx-case"
+      data-ui-interactive="true"
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close project case study"
+        className="vx-case-close"
+      >
+        <X className="h-4 w-4" aria-hidden="true" />
+      </button>
+
+      {/* Left transparent slot into which the 3D card flies (renders image plane in non-WebGL mode) */}
+      <div ref={slotRef} className="vx-case-slot">
+        {webglFailed && isOpen ? (
+          <HoloSurface variant="plane" className="flex h-full w-full items-center justify-center p-4">
+            <img
+              src={previewMode === 'primary' ? project.primaryImage : project.secondaryImage}
+              alt={previewMode === 'primary' ? project.primaryAlt : project.secondaryAlt}
+              className="h-full w-full object-contain"
+            />
+          </HoloSurface>
+        ) : null}
+      </div>
+
+      {/* Right Chamfered Holographic Case Study Panel */}
+      <div
+        className="vx-case-panel"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose()
+        }}
+      >
+        <HoloSurface
+          variant="chamfer"
+          interactive={false}
+          className="p-6 shadow-[0_28px_72px_-16px_rgba(120,0,255,0.42)] sm:p-7"
+        >
+          {/* 0: Meta case badge */}
+          <div
+            className="vx-case-item font-tech flex items-center gap-2 text-[11px] tracking-[0.16em] uppercase text-[#9993A8]"
+            style={{ transitionDelay: itemDelay(0) }}
+          >
+            <span
+              className="h-2 w-2"
+              style={{
+                backgroundColor: activeMeta.dotHex,
+                boxShadow: '0 0 8px rgba(120, 0, 255, 0.7)',
+              }}
+              aria-hidden="true"
+            />
+            <span className="text-[#D6B5FF]">
+              Case {caseStr} / {totalStr}
+            </span>
+            <span>&middot;</span>
+            <span>{project.category}</span>
+          </div>
+
+          {/* 1: Large Condensed Project Name */}
+          <h3
+            className="vx-case-item font-display-condensed mt-3 text-[clamp(34px,4.2vw,58px)] leading-[0.95] font-extrabold text-[#F5F2FF]"
+            style={{ transitionDelay: itemDelay(1) }}
+          >
+            {project.displayTitle ?? project.name}
+          </h3>
+
+          {/* 2: Project Headline */}
+          <p
+            className="vx-case-item mt-1.5 text-base font-semibold text-[#B66AFF] sm:text-lg"
+            style={{ transitionDelay: itemDelay(2) }}
+          >
+            {project.headline}
+          </p>
+
+          {/* 3: Open Problem / Engineering Solution Stratum */}
+          <div
+            className="vx-case-item mt-4 space-y-3 text-xs leading-relaxed text-[#9993A8] sm:text-sm"
+            style={{ transitionDelay: itemDelay(3) }}
+          >
+            <p className="text-[#F5F2FF]/88">{project.description}</p>
+            <div className="border-l-2 border-[#7800FF] pl-3.5 text-xs">
+              <span className="font-tech block text-[9px] tracking-[0.18em] uppercase text-[#B66AFF]">
+                ENGINEERING SOLUTION
+              </span>
+              <p className="mt-1 leading-relaxed text-[#9993A8]">{project.solution}</p>
+            </div>
+          </div>
+
+          {/* 4: Stats Grid separated by glowing beam */}
+          <div
+            className="vx-case-item mt-5 pt-4"
+            style={{ transitionDelay: itemDelay(4) }}
+          >
+            <div className="holo-beam-left mb-4 h-px w-full opacity-60" aria-hidden="true" />
+            <div className="grid grid-cols-2 gap-4">
+              {activeMeta.stats.map((stat) => (
+                <div key={stat.label}>
+                  <span className="font-display block text-2xl font-bold tracking-tight text-[#F5F2FF] sm:text-3xl">
+                    <AnimatedStatValue rawValue={stat.value} triggerKey={openIndex ?? -1} />
+                  </span>
+                  <span className="font-tech mt-0.5 block text-[10px] tracking-[0.12em] uppercase text-[#9993A8]">
+                    {stat.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {project.metricsDisclaimer ? (
+              <p className="mt-2.5 flex items-start gap-1.5 text-[10px] leading-snug text-[#9993A8]">
+                <Info className="mt-0.5 h-3 w-3 shrink-0 text-[#B66AFF]" aria-hidden="true" />
+                <span>{project.metricsDisclaimer}</span>
+              </p>
+            ) : null}
+          </div>
+
+          {/* 5: Role / Tech Stack & Unboxed Reticle Screenshots Switcher */}
+          <div
+            className="vx-case-item mt-4 space-y-3 text-xs"
+            style={{ transitionDelay: itemDelay(5) }}
+          >
+            <div className="holo-beam-left h-px w-full opacity-55" aria-hidden="true" />
+            <div className="flex items-center justify-between gap-3 py-1">
+              <span className="font-tech text-[10px] tracking-[0.14em] uppercase text-[#9993A8]">
+                Focus Role
+              </span>
+              <span className="text-right font-medium text-[#F5F2FF]">{activeMeta.role}</span>
+            </div>
+
+            <div className="holo-beam-left h-px w-full opacity-35" aria-hidden="true" />
+
+            <div>
+              <span className="font-tech mb-2 block text-[10px] tracking-[0.14em] uppercase text-[#9993A8]">
+                Technology Stack
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {project.technologies.map((tech) => (
+                  <span
+                    key={tech}
+                    className="font-tech border-b border-[#B66AFF]/45 bg-[#10091B]/65 px-2.5 py-0.5 text-[10px] tracking-[0.1em] uppercase text-[#D6B5FF]"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-2 flex items-center justify-between">
+                <span className="font-tech text-[10px] tracking-[0.14em] uppercase text-[#9993A8]">
+                  Architecture Views
+                </span>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewState({ key: openIndex, mode: 'primary' })}
+                    className={`font-tech px-2 py-0.5 text-[9px] tracking-[0.12em] uppercase transition-colors ${
+                      previewMode === 'primary'
+                        ? 'bg-[#7800FF] text-[#F5F2FF]'
+                        : 'text-[#9993A8] hover:text-[#F5F2FF]'
+                    }`}
+                  >
+                    Overview
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewState({ key: openIndex, mode: 'secondary' })}
+                    className={`font-tech px-2 py-0.5 text-[9px] tracking-[0.12em] uppercase transition-colors ${
+                      previewMode === 'secondary'
+                        ? 'bg-[#7800FF] text-[#F5F2FF]'
+                        : 'text-[#9993A8] hover:text-[#F5F2FF]'
+                    }`}
+                  >
+                    Pipeline
+                  </button>
+                </div>
+              </div>
+              <div className="aspect-video overflow-hidden rounded-lg border border-[#302044] bg-[#050505] p-1 transition-all duration-300 hover:border-[#B66AFF] hover:shadow-[0_0_22px_rgba(120,0,255,0.35)]">
+                <img
+                  src={previewMode === 'primary' ? project.primaryImage : project.secondaryImage}
+                  alt={previewMode === 'primary' ? project.primaryAlt : project.secondaryAlt}
+                  className="h-full w-full rounded-md object-contain transition-transform duration-500 hover:scale-[1.02]"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 6: Action Links + Previous / Next Navigation Controls */}
+          <div
+            className="vx-case-item mt-5 flex flex-wrap items-center justify-between gap-3"
+            style={{ transitionDelay: itemDelay(6) }}
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              {project.liveDemoUrl ? (
+                <a
+                  href={project.liveDemoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group font-tech inline-flex h-11 items-center gap-2 bg-[#7800FF] px-5 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#F5F2FF] transition-all hover:bg-[#B66AFF] hover:text-[#050505] hover:shadow-[0_0_24px_rgba(120,0,255,0.45)]"
+                >
+                  <span>Live Demo</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+              ) : project.internalTargetId ? (
+                <button
+                  type="button"
+                  onClick={() => onJumpToHeroDragon(project.internalTargetId!)}
+                  className="font-tech inline-flex h-11 items-center gap-2 bg-[#7800FF] px-5 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#F5F2FF] transition-all hover:bg-[#B66AFF] hover:text-[#050505] hover:shadow-[0_0_24px_rgba(120,0,255,0.45)]"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Interact Live</span>
+                </button>
+              ) : null}
+
+              {project.githubUrl ? (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#0B0B12]/90 px-4 text-[10px] tracking-[0.14em] uppercase text-[#F5F2FF] transition-colors hover:text-[#D6B5FF]"
+                >
+                  <FolderGit2 className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
+                  <span>GitHub</span>
+                </a>
+              ) : !project.internalTargetId ? (
+                <span
+                  className="font-tech inline-flex h-11 items-center gap-2 border-l border-[#302044] pl-3 text-[10px] tracking-[0.12em] uppercase text-[#9993A8]"
+                  title={project.githubStatus}
+                >
+                  <FolderGit2 className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
+                  <span>{project.githubStatus}</span>
+                </span>
+              ) : null}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onPrev}
+                aria-label="Previous project"
+                className="holo-reticle inline-flex h-11 w-11 items-center justify-center bg-[#0B0B12]/90 text-[#F5F2FF] transition-all hover:text-[#D6B5FF] hover:shadow-[0_0_18px_rgba(120,0,255,0.35)]"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={onNext}
+                aria-label="Next project"
+                className="holo-reticle inline-flex h-11 w-11 items-center justify-center bg-[#0B0B12]/90 text-[#F5F2FF] transition-all hover:text-[#D6B5FF] hover:shadow-[0_0_18px_rgba(120,0,255,0.35)]"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </HoloSurface>
+      </div>
+    </div>
+  )
+}
