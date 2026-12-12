@@ -5,17 +5,17 @@ const CARD_W = 1024
 const CARD_H = 640
 
 const DETAIL_FOCUS_BY_ID: Record<string, { focusX: number; focusY: number; zoom: number }> = {
-  sentinelai: { focusX: 0.45, focusY: 0.85, zoom: 1.32 },
-  hackmatex: { focusX: 0.22, focusY: 0.56, zoom: 1.30 },
-  'smart-campus': { focusX: 0.70, focusY: 0.78, zoom: 1.34 },
-  'dragon-lore': { focusX: 0.50, focusY: 0.45, zoom: 1.34 },
+  sentinelai: { focusX: 0.45, focusY: 0.85, zoom: 1.12 },
+  hackmatex: { focusX: 0.22, focusY: 0.56, zoom: 1.10 },
+  'smart-campus': { focusX: 0.70, focusY: 0.78, zoom: 1.12 },
+  'dragon-lore': { focusX: 0.50, focusY: 0.45, zoom: 1.12 },
 }
 
 const ALT_FOCUS_BY_ID: Record<string, { focusX: number; focusY: number; zoom: number }> = {
-  sentinelai: { focusX: 0.42, focusY: 0.18, zoom: 1.28 },
-  hackmatex: { focusX: 0.80, focusY: 0.56, zoom: 1.30 },
-  'smart-campus': { focusX: 0.55, focusY: 0.22, zoom: 1.32 },
-  'dragon-lore': { focusX: 0.14, focusY: 0.45, zoom: 1.28 },
+  sentinelai: { focusX: 0.42, focusY: 0.18, zoom: 1.08 },
+  hackmatex: { focusX: 0.80, focusY: 0.56, zoom: 1.10 },
+  'smart-campus': { focusX: 0.55, focusY: 0.22, zoom: 1.12 },
+  'dragon-lore': { focusX: 0.14, focusY: 0.45, zoom: 1.08 },
 }
 
 function drawRoundedRectPath(
@@ -82,7 +82,8 @@ function drawFocusedImage(
 function paintCardArt(
   ctx: CanvasRenderingContext2D,
   spec: SpiralSlotSpec,
-  img: HTMLImageElement | null
+  img: HTMLImageElement | null,
+  texScale = 1
 ) {
   const { meta, variant, projectIndex, slotIndex } = spec
   const bg = meta.cardBg
@@ -99,6 +100,9 @@ function paintCardArt(
         : meta.project.category.toUpperCase()
   }`
 
+  ctx.setTransform(texScale, 0, 0, texScale, 0, 0)
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
   ctx.clearRect(0, 0, CARD_W, CARD_H)
 
   // Deep obsidian-violet glass card slab
@@ -171,7 +175,7 @@ function paintCardArt(
   if (img && img.complete && img.naturalWidth > 0) {
     if (variant === 'secondary' || variant === 'tertiary') {
       const table = variant === 'secondary' ? DETAIL_FOCUS_BY_ID : ALT_FOCUS_BY_ID
-      const focusSpec = table[meta.project.id] ?? { focusX: 0.5, focusY: 0.5, zoom: 1.26 }
+      const focusSpec = table[meta.project.id] ?? { focusX: 0.5, focusY: 0.5, zoom: 1.12 }
       drawFocusedImage(
         ctx,
         img,
@@ -229,18 +233,21 @@ export interface ManagedCardTexture {
 
 export function createProjectCardTexture(
   spec: SpiralSlotSpec,
-  maxAnisotropy: number
+  maxAnisotropy: number,
+  maxTextureSize = 4096
 ): ManagedCardTexture {
+  // Supersample canvas to 2048x1280 on GPUs supporting >=4096px textures so UI text & borders remain crisp
+  const texScale = maxTextureSize >= 4096 ? 2 : 1
   const canvas = document.createElement('canvas')
-  canvas.width = CARD_W
-  canvas.height = CARD_H
+  canvas.width = CARD_W * texScale
+  canvas.height = CARD_H * texScale
   const ctx = canvas.getContext('2d')
 
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.LinearSRGBColorSpace
   texture.minFilter = THREE.LinearMipmapLinearFilter
   texture.magFilter = THREE.LinearFilter
-  texture.anisotropy = Math.min(8, maxAnisotropy)
+  texture.anisotropy = Math.min(16, maxAnisotropy)
   texture.generateMipmaps = true
 
   let disposed = false
@@ -248,7 +255,7 @@ export function createProjectCardTexture(
 
   const repaint = () => {
     if (disposed || !ctx) return
-    paintCardArt(ctx, spec, loadedImg)
+    paintCardArt(ctx, spec, loadedImg, texScale)
     texture.needsUpdate = true
   }
 

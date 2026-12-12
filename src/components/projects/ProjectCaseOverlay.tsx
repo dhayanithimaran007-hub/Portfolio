@@ -128,7 +128,8 @@ export function ProjectCaseOverlay({
             <img
               src={previewMode === 'primary' ? project.primaryImage : project.secondaryImage}
               alt={previewMode === 'primary' ? project.primaryAlt : project.secondaryAlt}
-              className="h-full w-full object-contain"
+              decoding="async"
+              className="h-full max-h-full w-full max-w-[1024px] object-contain"
             />
           </HoloSurface>
         ) : null}
@@ -284,11 +285,12 @@ export function ProjectCaseOverlay({
                   </button>
                 </div>
               </div>
-              <div className="aspect-video overflow-hidden rounded-lg border border-[#302044] bg-[#050505] p-1 transition-all duration-300 hover:border-[#B66AFF] hover:shadow-[0_0_22px_rgba(120,0,255,0.35)]">
+              <div className="aspect-[19/10] overflow-hidden rounded-lg border border-[#302044] bg-[#050505] transition-all duration-300 hover:border-[#B66AFF] hover:shadow-[0_0_22px_rgba(120,0,255,0.35)]">
                 <img
                   src={previewMode === 'primary' ? project.primaryImage : project.secondaryImage}
                   alt={previewMode === 'primary' ? project.primaryAlt : project.secondaryAlt}
-                  className="h-full w-full rounded-md object-contain transition-transform duration-500 hover:scale-[1.02]"
+                  decoding="async"
+                  className="h-full w-full object-contain"
                 />
               </div>
             </div>

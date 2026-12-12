@@ -220,11 +220,12 @@ export function ProjectsSpiralStage({
     // Shared curved card geometry cloned cleanly per mesh so independent curvature works fast
     const baseTemplateGeom = new THREE.PlaneGeometry(2.5, 1.5625, 40, 1)
     const maxAnisotropy = renderer.capabilities.getMaxAnisotropy()
+    const maxTextureSize = renderer.capabilities.maxTextureSize
     const coreWorld = new THREE.Vector3(1.6, -0.45, -20)
 
     const cards: SpiralCardRuntime[] = SPIRAL_SLOT_SPECS.map((spec) => {
       const geom = baseTemplateGeom.clone()
-      const managedTex = createProjectCardTexture(spec, maxAnisotropy)
+      const managedTex = createProjectCardTexture(spec, maxAnisotropy, maxTextureSize)
       const col = new THREE.Color(spec.meta.accentHex)
       const mat = new THREE.ShaderMaterial({
         vertexShader: spiralCardVertexShader,

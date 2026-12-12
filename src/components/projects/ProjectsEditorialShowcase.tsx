@@ -119,13 +119,13 @@ function ProjectPreviewFrame({
           </span>
         </div>
 
-        <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-[#302044] bg-[#050505] transition-all duration-300 group-hover:border-[#B66AFF] group-hover:shadow-[0_0_32px_rgba(120,0,255,0.42)]">
+        <div className="relative aspect-[19/10] w-full overflow-hidden rounded-xl border border-[#302044] bg-[#050505] transition-all duration-300 group-hover:border-[#B66AFF] group-hover:shadow-[0_0_32px_rgba(120,0,255,0.42)]">
           <img
             src={imageSrc}
             alt={alt}
             loading="lazy"
             decoding="async"
-            className="h-full w-full rounded-xl object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="h-full w-full rounded-xl object-contain"
           />
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#050505]/75 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
@@ -282,12 +282,13 @@ export function ProjectsEditorialShowcase({
                   <span className="font-tech mb-1.5 block text-[11px] font-medium tracking-[0.12em] uppercase text-[#B66AFF]">
                     LAYER 02 // XGBOOST VALIDATION SCHEMATIC
                   </span>
-                  <div className="aspect-video overflow-hidden rounded-lg border border-[#302044] bg-[#050505]">
+                  <div className="aspect-[19/10] overflow-hidden rounded-lg border border-[#302044] bg-[#050505]">
                     <img
                       src={sentinel.project.secondaryImage}
                       alt={sentinel.project.secondaryAlt}
                       loading="lazy"
-                      className="h-full w-full object-contain opacity-95 transition-transform duration-300 group-hover:scale-[1.03]"
+                      decoding="async"
+                      className="h-full w-full object-contain opacity-95"
                     />
                   </div>
                 </button>
@@ -460,7 +461,7 @@ export function ProjectsEditorialShowcase({
               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
               transition={{ duration: 0.25, ease: CINEMATIC_EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-5xl"
+              className="w-full max-w-[min(1072px,94vw)]"
             >
               <HoloSurface variant="chamfer" interactive={false} className="p-4 sm:p-6">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -519,7 +520,7 @@ export function ProjectsEditorialShowcase({
                   </div>
                 </div>
 
-                <div className="aspect-video w-full overflow-hidden rounded-xl border border-[#302044] bg-[#050505]">
+                <div className="flex w-full items-center justify-center overflow-hidden rounded-xl border border-[#302044] bg-[#050505]">
                   <img
                     src={
                       lightboxState.mode === 'primary'
@@ -531,7 +532,12 @@ export function ProjectsEditorialShowcase({
                         ? activeLightbox.project.primaryAlt
                         : activeLightbox.project.secondaryAlt
                     }
-                    className="h-full w-full object-contain"
+                    decoding="async"
+                    className={
+                      lightboxState.mode === 'primary'
+                        ? 'mx-auto block max-h-[76vh] w-auto max-w-[min(1024px,100%)] object-contain'
+                        : 'mx-auto block aspect-[19/10] max-h-[76vh] w-full max-w-[1024px] object-contain'
+                    }
                   />
                 </div>
               </HoloSurface>
