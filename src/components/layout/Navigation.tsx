@@ -107,12 +107,12 @@ export function Navigation() {
           <span className="relative flex h-5 w-5 items-center justify-center border border-[#302044] bg-[#10091B] transition-all group-hover:border-[#B66AFF] group-hover:shadow-[0_0_16px_rgba(120,0,255,0.35)]">
             <span className="h-1.5 w-1.5 bg-[#D6B5FF]" />
           </span>
-          <span className="font-tech text-[10px] font-medium tracking-[0.26em] uppercase">
+          <span className="font-tech text-xs font-semibold tracking-[0.15em] uppercase sm:text-[13px]">
             {PORTFOLIO_PROFILE.brand}
           </span>
         </a>
 
-        <nav aria-label="Primary navigation" className="hidden items-center justify-self-center gap-7 lg:flex xl:gap-10">
+        <nav aria-label="Primary navigation" className="hidden items-center justify-self-center gap-7 lg:flex xl:gap-9">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.sectionId
             return (
@@ -124,10 +124,10 @@ export function Navigation() {
                   scrollToTarget(item.href)
                 }}
                 aria-current={isActive ? 'location' : undefined}
-                className={`font-tech group relative py-1 text-[10px] tracking-[0.22em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B66AFF] ${
+                className={`font-tech group relative py-1 text-xs font-medium tracking-[0.14em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B66AFF] xl:text-[13px] ${
                   isActive
-                    ? 'text-[#B66AFF]'
-                    : 'text-[#9993A8] hover:text-[#F5F2FF]'
+                    ? 'text-[#D6B5FF]'
+                    : 'text-[#C4BCD6] hover:text-[#F5F2FF]'
                 }`}
               >
                 <span>{item.label}</span>
@@ -157,7 +157,7 @@ export function Navigation() {
                 e.preventDefault()
                 scrollToTarget('#contact')
               }}
-              className="holo-reticle font-tech inline-flex bg-[#10091B]/75 px-4 py-2 text-[10px] tracking-[0.2em] uppercase text-[#F5F2FF] backdrop-blur-md transition-all hover:bg-[#7800FF] hover:text-[#F5F2FF] hover:shadow-[0_0_24px_rgba(120,0,255,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
+              className="holo-reticle font-tech inline-flex bg-[#10091B]/80 px-4 py-2 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] backdrop-blur-md transition-all hover:bg-[#7800FF] hover:text-[#F5F2FF] hover:shadow-[0_0_24px_rgba(120,0,255,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
             >
               LET&apos;S CONNECT
             </a>
@@ -199,12 +199,12 @@ export function Navigation() {
                       scrollToTarget(item.href)
                     }}
                     aria-current={isActive ? 'location' : undefined}
-                    className={`font-tech flex items-center justify-between border-b border-[#302044]/60 py-3 text-[11px] tracking-[0.22em] uppercase transition-colors ${
-                      isActive ? 'text-[#B66AFF]' : 'text-[#9993A8] hover:text-[#F5F2FF]'
+                    className={`font-tech flex items-center justify-between border-b border-[#302044]/60 py-3.5 text-[13px] font-medium tracking-[0.14em] uppercase transition-colors ${
+                      isActive ? 'text-[#D6B5FF]' : 'text-[#C4BCD6] hover:text-[#F5F2FF]'
                     }`}
                   >
                     <span>{item.label}</span>
-                    <span className="text-[9px] text-[#D6B5FF]/80">JUMP →</span>
+                    <span className="text-xs text-[#D6B5FF]/85">JUMP &rarr;</span>
                   </a>
                 )
               })}

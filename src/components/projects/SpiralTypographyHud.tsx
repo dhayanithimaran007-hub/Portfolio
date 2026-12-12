@@ -33,7 +33,7 @@ export function SpiralTypographyHud({
       <div className="vx-topbar" data-hidden={isHidden ? 'true' : 'false'}>
         <div className="flex items-center gap-3">
           <span className="h-px w-6 bg-[#7800FF] sm:w-8" aria-hidden="true" />
-          <span className="font-tech text-[10px] tracking-[0.24em] uppercase text-[#B66AFF]">
+          <span className="font-tech text-xs font-medium tracking-[0.15em] uppercase text-[#B66AFF]">
             02 // SELECTED PROJECTS SPIRAL
           </span>
         </div>

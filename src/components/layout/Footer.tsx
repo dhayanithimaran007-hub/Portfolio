@@ -27,11 +27,11 @@ export function Footer() {
           <div className="space-y-2 border-l-2 border-[#7800FF] pl-4">
             <div className="flex items-center gap-2.5">
               <span className="tech-dot h-2 w-2 bg-[#B66AFF]" aria-hidden="true" />
-              <span className="font-tech text-xs tracking-[0.24em] uppercase text-[#F5F2FF]">
+              <span className="font-tech text-[13px] font-semibold tracking-[0.15em] uppercase text-[#F5F2FF]">
                 {PORTFOLIO_PROFILE.brand}
               </span>
             </div>
-            <p className="font-tech text-[10px] tracking-[0.18em] uppercase text-[#9993A8]">
+            <p className="font-tech text-xs tracking-[0.12em] uppercase text-[#C4BCD6]">
               {PORTFOLIO_PROFILE.name} &mdash; {PORTFOLIO_PROFILE.location}
             </p>
           </div>
@@ -41,7 +41,7 @@ export function Footer() {
               <a
                 key={item.label}
                 href={item.href}
-                className="font-tech relative py-1 text-[10px] tracking-[0.2em] uppercase text-[#9993A8] transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#B66AFF] after:transition-transform after:duration-300 hover:text-[#D6B5FF] hover:after:scale-x-100"
+                className="font-tech relative py-1 text-xs font-medium tracking-[0.13em] uppercase text-[#C4BCD6] transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#B66AFF] after:transition-transform after:duration-300 hover:text-[#F5F2FF] hover:after:scale-x-100"
               >
                 {item.label}
               </a>
@@ -55,7 +55,7 @@ export function Footer() {
               <button
                 type="button"
                 onClick={scrollToTop}
-                className="holo-reticle font-tech inline-flex h-9 items-center gap-2 bg-[#10091B]/75 px-4 text-[10px] tracking-[0.2em] uppercase text-[#F5F2FF] backdrop-blur-sm transition-all hover:text-[#D6B5FF] hover:shadow-[0_0_20px_rgba(120,0,255,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
+                className="holo-reticle font-tech inline-flex h-10 items-center gap-2 bg-[#10091B]/80 px-4 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] backdrop-blur-sm transition-all hover:text-[#D6B5FF] hover:shadow-[0_0_20px_rgba(120,0,255,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
                 aria-label="Scroll back to top"
               >
                 <span>BACK TO TOP</span>
@@ -68,10 +68,10 @@ export function Footer() {
         <div className="holo-beam-left mt-7 h-px w-full opacity-45" aria-hidden="true" />
 
         <div className="mt-6 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
-          <span className="font-tech text-[9px] tracking-[0.18em] uppercase text-[#9993A8]">
+          <span className="font-tech text-xs tracking-[0.09em] uppercase text-[#B9B0CC]">
             Built with React, TypeScript &amp; Three.js WebGL Particle Dragon
           </span>
-          <span className="font-tech text-[9px] tracking-[0.18em] uppercase text-[#D6B5FF]/85">
+          <span className="font-tech text-xs font-medium tracking-[0.1em] uppercase text-[#D6B5FF]">
             {PORTFOLIO_PROFILE.availability}
           </span>
         </div>

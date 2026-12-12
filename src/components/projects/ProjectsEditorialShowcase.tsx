@@ -17,9 +17,9 @@ function FloatingTechRow({ items }: { items: string[] }) {
       {items.map((tech) => (
         <span
           key={tech}
-          className="font-tech inline-flex items-center gap-1.5 border-b border-[#7800FF]/55 bg-[#10091B]/55 px-2.5 py-1 text-[10px] tracking-[0.12em] uppercase text-[#D6B5FF] backdrop-blur-sm transition-colors hover:border-[#D6B5FF] hover:text-[#F5F2FF]"
+          className="font-tech inline-flex items-center gap-1.5 border-b border-[#7800FF]/55 bg-[#10091B]/65 px-3 py-1.5 text-xs font-medium tracking-[0.09em] uppercase text-[#E4D4FF] backdrop-blur-sm transition-colors hover:border-[#D6B5FF] hover:text-[#F5F2FF]"
         >
-          <span className="h-1 w-1 bg-[#B66AFF]" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 bg-[#B66AFF]" aria-hidden="true" />
           {tech}
         </span>
       ))}
@@ -42,10 +42,10 @@ function ProjectActions({ meta, projectIndex, onOpenProject, onJumpToHero }: Pro
         <button
           type="button"
           onClick={() => onOpenProject(projectIndex)}
-          className="font-tech inline-flex h-11 items-center gap-2 bg-[#7800FF] px-5 text-[10px] font-medium tracking-[0.2em] uppercase text-[#F5F2FF] transition-all hover:bg-[#B66AFF] hover:text-[#050505] hover:shadow-[0_0_26px_rgba(120,0,255,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
+          className="font-tech inline-flex h-11 items-center gap-2 bg-[#7800FF] px-5 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] transition-all hover:bg-[#B66AFF] hover:text-[#050505] hover:shadow-[0_0_26px_rgba(120,0,255,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
         >
           <span>Inspect Case Study</span>
-          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </Magnet>
 
@@ -54,18 +54,18 @@ function ProjectActions({ meta, projectIndex, onOpenProject, onJumpToHero }: Pro
           href={project.liveDemoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#10091B]/75 px-5 text-[10px] tracking-[0.18em] uppercase text-[#F5F2FF] backdrop-blur-md transition-all hover:text-[#D6B5FF] hover:shadow-[0_0_20px_rgba(120,0,255,0.3)]"
+          className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#10091B]/80 px-5 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] backdrop-blur-md transition-all hover:text-[#D6B5FF] hover:shadow-[0_0_20px_rgba(120,0,255,0.3)]"
         >
           <span>Live Demo</span>
-          <ArrowUpRight className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
+          <ArrowUpRight className="h-4 w-4 text-[#B66AFF]" aria-hidden="true" />
         </a>
       ) : project.internalTargetId && onJumpToHero ? (
         <button
           type="button"
           onClick={() => onJumpToHero(project.internalTargetId!)}
-          className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#10091B]/75 px-5 text-[10px] tracking-[0.18em] uppercase text-[#F5F2FF] backdrop-blur-md transition-all hover:text-[#D6B5FF]"
+          className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#10091B]/80 px-5 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] backdrop-blur-md transition-all hover:text-[#D6B5FF]"
         >
-          <Sparkles className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
+          <Sparkles className="h-4 w-4 text-[#B66AFF]" aria-hidden="true" />
           <span>Interact Live</span>
         </button>
       ) : null}
@@ -75,9 +75,9 @@ function ProjectActions({ meta, projectIndex, onOpenProject, onJumpToHero }: Pro
           href={project.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#10091B]/75 px-5 text-[10px] tracking-[0.18em] uppercase text-[#F5F2FF] backdrop-blur-md transition-all hover:text-[#D6B5FF]"
+          className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#10091B]/80 px-5 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] backdrop-blur-md transition-all hover:text-[#D6B5FF]"
         >
-          <FolderGit2 className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
+          <FolderGit2 className="h-4 w-4 text-[#B66AFF]" aria-hidden="true" />
           <span>GitHub</span>
         </a>
       ) : null}
@@ -110,11 +110,11 @@ function ProjectPreviewFrame({
         className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
       >
         <div className="mb-2.5 flex items-center justify-between gap-2">
-          <span className="font-tech text-[9px] tracking-[0.2em] uppercase text-[#D6B5FF]">
+          <span className="font-tech text-[11px] font-medium tracking-[0.14em] uppercase text-[#D6B5FF]">
             {tagLabel}
           </span>
-          <span className="font-tech inline-flex items-center gap-1 text-[9px] tracking-[0.16em] uppercase text-[#9993A8] transition-colors group-hover:text-[#D6B5FF]">
-            <Maximize2 className="h-3 w-3 text-[#B66AFF]" aria-hidden="true" />
+          <span className="font-tech inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.12em] uppercase text-[#C4BCD6] transition-colors group-hover:text-[#F5F2FF]">
+            <Maximize2 className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
             <span className="hidden sm:inline">Enlarge</span>
           </span>
         </div>
@@ -192,7 +192,7 @@ export function ProjectsEditorialShowcase({
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <span className="h-px w-8 bg-[#7800FF]" aria-hidden="true" />
-              <span className="font-tech text-[10px] tracking-[0.26em] uppercase text-[#B66AFF]">
+              <span className="font-tech text-xs font-medium tracking-[0.16em] uppercase text-[#B66AFF] sm:text-[13px]">
                 02 // ENGINEERING ARCHITECTURE SHOWCASE
               </span>
             </div>
@@ -201,7 +201,7 @@ export function ProjectsEditorialShowcase({
             </h2>
           </div>
 
-          <p className="font-tech max-w-md border-l border-[#7800FF]/60 pl-4 text-[11px] leading-relaxed tracking-[0.14em] uppercase text-[#9993A8]">
+          <p className="font-tech max-w-md border-l border-[#7800FF]/60 pl-4 text-xs leading-relaxed tracking-[0.1em] uppercase text-[#C8C0DA] sm:text-[13px]">
             Asymmetric showcase displaying real application builds, model evaluation runs, and interactive 3D shader systems. Click any preview to enlarge.
           </p>
         </motion.div>
@@ -216,10 +216,10 @@ export function ProjectsEditorialShowcase({
         >
           <div className="space-y-6 lg:col-span-5">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="font-tech bg-[#7800FF]/20 px-2.5 py-1 text-[9px] tracking-[0.22em] uppercase text-[#D6B5FF]">
+              <span className="font-tech bg-[#7800FF]/20 px-3 py-1 text-[11px] font-medium tracking-[0.14em] uppercase text-[#D6B5FF]">
                 FLAGSHIP BUILD // 01
               </span>
-              <span className="font-tech text-[10px] tracking-[0.18em] uppercase text-[#B66AFF]">
+              <span className="font-tech text-xs font-medium tracking-[0.12em] uppercase text-[#B66AFF]">
                 {sentinel.project.category}
               </span>
             </div>
@@ -228,12 +228,12 @@ export function ProjectsEditorialShowcase({
               <h3 className="font-display-condensed text-[clamp(2.8rem,6.5vw,5rem)] leading-[0.92] font-extrabold text-[#F5F2FF]">
                 {sentinel.project.displayTitle ?? sentinel.project.name}
               </h3>
-              <p className="mt-2 text-lg font-medium text-[#B66AFF] sm:text-xl">
+              <p className="mt-2 text-lg font-medium text-[#D6B5FF] sm:text-xl">
                 {sentinel.project.headline}
               </p>
             </div>
 
-            <p className="max-w-xl text-sm leading-relaxed text-[#9993A8] sm:text-base">
+            <p className="max-w-xl text-[15px] leading-relaxed text-[#C4BCD6] sm:text-base">
               {sentinel.project.description} {sentinel.project.solution}
             </p>
 
@@ -244,7 +244,7 @@ export function ProjectsEditorialShowcase({
                   <span className="font-display block text-3xl font-bold text-[#F5F2FF] sm:text-4xl">
                     {stat.value}
                   </span>
-                  <span className="font-tech mt-0.5 block text-[9px] tracking-[0.18em] uppercase text-[#B66AFF]">
+                  <span className="font-tech mt-0.5 block text-[11px] font-medium tracking-[0.12em] uppercase text-[#B66AFF]">
                     {stat.label}
                   </span>
                 </div>
@@ -279,7 +279,7 @@ export function ProjectsEditorialShowcase({
                   aria-label={`Open enlarged pipeline diagram: ${sentinel.project.secondaryAlt}`}
                   className="group block w-full text-left"
                 >
-                  <span className="font-tech mb-1.5 block text-[9px] tracking-[0.18em] uppercase text-[#B66AFF]">
+                  <span className="font-tech mb-1.5 block text-[11px] font-medium tracking-[0.12em] uppercase text-[#B66AFF]">
                     LAYER 02 // XGBOOST VALIDATION SCHEMATIC
                   </span>
                   <div className="aspect-video overflow-hidden rounded-lg border border-[#302044] bg-[#050505]">
@@ -317,7 +317,7 @@ export function ProjectsEditorialShowcase({
 
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="font-tech border-l-2 border-[#7800FF] pl-3 text-[10px] tracking-[0.2em] uppercase text-[#B66AFF]">
+                <span className="font-tech border-l-2 border-[#7800FF] pl-3 text-xs font-medium tracking-[0.12em] uppercase text-[#B66AFF]">
                   {smartCampus.project.category}
                 </span>
               </div>
@@ -326,12 +326,12 @@ export function ProjectsEditorialShowcase({
                 <h3 className="font-display-condensed text-[clamp(2.3rem,5vw,3.8rem)] leading-[0.94] font-extrabold text-[#F5F2FF]">
                   {smartCampus.project.displayTitle ?? smartCampus.project.name}
                 </h3>
-                <p className="mt-1.5 text-base font-medium text-[#B66AFF] sm:text-lg">
+                <p className="mt-1.5 text-base font-medium text-[#D6B5FF] sm:text-lg">
                   {smartCampus.project.headline}
                 </p>
               </div>
 
-              <p className="max-w-xl text-sm leading-relaxed text-[#9993A8] sm:text-base">
+              <p className="max-w-xl text-[15px] leading-relaxed text-[#C4BCD6] sm:text-base">
                 {smartCampus.project.description} {smartCampus.project.solution}
               </p>
 
@@ -364,18 +364,18 @@ export function ProjectsEditorialShowcase({
 
             <div className="space-y-4">
               <div>
-                <span className="font-tech text-[10px] tracking-[0.2em] uppercase text-[#B66AFF]">
+                <span className="font-tech text-xs font-medium tracking-[0.12em] uppercase text-[#B66AFF]">
                   {hackmate.project.category}
                 </span>
                 <h3 className="font-display-condensed mt-1 text-[clamp(2.2rem,4.5vw,3.5rem)] leading-[0.94] font-extrabold text-[#F5F2FF]">
                   {hackmate.project.displayTitle ?? hackmate.project.name}
                 </h3>
-                <p className="mt-1.5 text-sm font-medium text-[#D6B5FF]">
+                <p className="mt-1.5 text-base font-medium text-[#D6B5FF]">
                   {hackmate.project.headline}
                 </p>
               </div>
 
-              <p className="text-sm leading-relaxed text-[#9993A8]">
+              <p className="text-[15px] leading-relaxed text-[#C4BCD6]">
                 {hackmate.project.description} {hackmate.project.solution}
               </p>
 
@@ -409,7 +409,7 @@ export function ProjectsEditorialShowcase({
 
           <div className="order-1 space-y-5 lg:order-2 lg:col-span-6">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="font-tech inline-flex items-center gap-2 border-l-2 border-[#7800FF] pl-3 text-[10px] tracking-[0.2em] uppercase text-[#B66AFF]">
+              <span className="font-tech inline-flex items-center gap-2 border-l-2 border-[#7800FF] pl-3 text-xs font-medium tracking-[0.12em] uppercase text-[#B66AFF]">
                 <span className="tech-dot h-1.5 w-1.5 bg-[#D6B5FF]" aria-hidden="true" />
                 04 // {dragonLore.project.category}
               </span>
@@ -419,12 +419,12 @@ export function ProjectsEditorialShowcase({
               <h3 className="font-display-condensed text-[clamp(2.4rem,5.2vw,4.1rem)] leading-[0.94] font-extrabold text-[#F5F2FF]">
                 {dragonLore.project.displayTitle ?? dragonLore.project.name}
               </h3>
-              <p className="mt-1.5 text-base font-medium text-[#B66AFF] sm:text-lg">
+              <p className="mt-1.5 text-base font-medium text-[#D6B5FF] sm:text-lg">
                 {dragonLore.project.headline}
               </p>
             </div>
 
-            <p className="max-w-2xl text-sm leading-relaxed text-[#9993A8] sm:text-base">
+            <p className="max-w-2xl text-[15px] leading-relaxed text-[#C4BCD6] sm:text-base">
               {dragonLore.project.description}
             </p>
 
@@ -465,7 +465,7 @@ export function ProjectsEditorialShowcase({
               <HoloSurface variant="chamfer" interactive={false} className="p-4 sm:p-6">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <span className="font-tech block text-[10px] tracking-[0.22em] uppercase text-[#B66AFF]">
+                    <span className="font-tech block text-xs font-medium tracking-[0.14em] uppercase text-[#B66AFF]">
                       {activeLightbox.project.category}
                     </span>
                     <h4 className="font-display mt-0.5 text-xl font-bold text-[#F5F2FF] sm:text-2xl">
@@ -477,10 +477,10 @@ export function ProjectsEditorialShowcase({
                     <button
                       type="button"
                       onClick={() => setLightboxState({ ...lightboxState, mode: 'primary' })}
-                      className={`font-tech rounded-lg px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase transition-colors ${
+                      className={`font-tech rounded-lg px-3 py-1.5 text-[11px] font-medium tracking-[0.11em] uppercase transition-colors ${
                         lightboxState.mode === 'primary'
                           ? 'bg-[#7800FF] text-[#F5F2FF]'
-                          : 'border border-[#302044] text-[#9993A8] hover:text-[#F5F2FF]'
+                          : 'border border-[#302044] text-[#C4BCD6] hover:text-[#F5F2FF]'
                       }`}
                     >
                       Screenshot
@@ -488,10 +488,10 @@ export function ProjectsEditorialShowcase({
                     <button
                       type="button"
                       onClick={() => setLightboxState({ ...lightboxState, mode: 'secondary' })}
-                      className={`font-tech rounded-lg px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase transition-colors ${
+                      className={`font-tech rounded-lg px-3 py-1.5 text-[11px] font-medium tracking-[0.11em] uppercase transition-colors ${
                         lightboxState.mode === 'secondary'
                           ? 'bg-[#7800FF] text-[#F5F2FF]'
-                          : 'border border-[#302044] text-[#9993A8] hover:text-[#F5F2FF]'
+                          : 'border border-[#302044] text-[#C4BCD6] hover:text-[#F5F2FF]'
                       }`}
                     >
                       Architecture
@@ -503,7 +503,7 @@ export function ProjectsEditorialShowcase({
                         setLightboxState(null)
                         onOpenProject(targetIdx)
                       }}
-                      className="font-tech hidden items-center gap-1.5 rounded-lg border border-[#302044] bg-[#10091B] px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase text-[#D6B5FF] transition-colors hover:border-[#B66AFF] sm:inline-flex"
+                      className="font-tech hidden items-center gap-1.5 rounded-lg border border-[#302044] bg-[#10091B] px-3 py-1.5 text-[11px] font-medium tracking-[0.11em] uppercase text-[#D6B5FF] transition-colors hover:border-[#B66AFF] sm:inline-flex"
                     >
                       <span>Case Study</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

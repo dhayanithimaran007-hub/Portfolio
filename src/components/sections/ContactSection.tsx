@@ -43,7 +43,7 @@ export function ContactSection() {
           <div className="space-y-3">
             <FadeIn y={12} duration={0.55} className="flex items-center gap-3">
               <span className="h-px w-8 bg-[#7800FF]" aria-hidden="true" />
-              <span className="font-tech text-[10px] tracking-[0.26em] uppercase text-[#B66AFF]">
+              <span className="font-tech text-xs font-medium tracking-[0.16em] uppercase text-[#B66AFF] sm:text-[13px]">
                 06 // CONTACT UPLINK
               </span>
             </FadeIn>
@@ -84,7 +84,7 @@ export function ContactSection() {
             </h2>
 
             <FadeIn delay={0.14} y={18}>
-              <p className="max-w-2xl text-sm leading-relaxed text-[#9993A8] sm:text-base">
+              <p className="max-w-2xl text-[15px] leading-[1.6] text-[#C8C0DA] sm:text-[17px]">
                 I&apos;m always interested in discussing AI, machine learning, engineering ideas and
                 opportunities to build impactful technology.
               </p>
@@ -92,8 +92,8 @@ export function ContactSection() {
           </div>
 
           <FadeIn delay={0.18} y={16} className="shrink-0">
-            <div className="font-tech inline-flex items-center gap-2.5 border-l-2 border-[#B66AFF] bg-[#10091B]/70 px-4 py-2.5 text-[10px] tracking-[0.2em] uppercase text-[#D6B5FF] backdrop-blur-md">
-              <Radio className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
+            <div className="font-tech inline-flex items-center gap-2.5 border border-[#B66AFF]/45 border-l-2 border-l-[#B66AFF] bg-[#160A28]/85 px-4 py-2.5 text-xs font-medium tracking-[0.11em] uppercase text-[#E4D4FF] backdrop-blur-md">
+              <Radio className="h-4 w-4 text-[#B66AFF]" aria-hidden="true" />
               <span>SIGNAL ACTIVE // {PORTFOLIO_PROFILE.availability}</span>
             </div>
           </FadeIn>
@@ -108,7 +108,7 @@ export function ContactSection() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2.5">
                     <span className="tech-dot h-2 w-2 bg-[#D6B5FF]" aria-hidden="true" />
-                    <span className="font-tech text-[10px] tracking-[0.24em] uppercase text-[#B66AFF]">
+                    <span className="font-tech text-xs font-medium tracking-[0.15em] uppercase text-[#B66AFF]">
                       EMAIL // ELECTRONIC MAIL
                     </span>
                   </div>
@@ -120,7 +120,7 @@ export function ContactSection() {
                     {PORTFOLIO_PROFILE.email}
                   </a>
 
-                  <p className="max-w-xl text-xs leading-relaxed text-[#9993A8] sm:text-sm">
+                  <p className="max-w-xl text-sm leading-relaxed text-[#C4BCD6] sm:text-[15px]">
                     Available for AI/ML internship discussions, technical collaboration, and software
                     engineering conversations.
                   </p>
@@ -130,11 +130,11 @@ export function ContactSection() {
                   <Magnet padding={65} strength={4}>
                     <a
                       href={`mailto:${PORTFOLIO_PROFILE.email}?subject=Engineering%20Conversation%20with%20Dhayanithi%20Maran`}
-                      className="font-tech inline-flex h-11 items-center gap-2 bg-[#7800FF] px-5 text-[10px] font-medium tracking-[0.2em] uppercase text-[#F5F2FF] transition-all hover:bg-[#B66AFF] hover:text-[#050505] hover:shadow-[0_0_26px_rgba(120,0,255,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
+                      className="font-tech inline-flex h-11 items-center gap-2 bg-[#7800FF] px-5 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] transition-all hover:bg-[#B66AFF] hover:text-[#050505] hover:shadow-[0_0_26px_rgba(120,0,255,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
                     >
-                      <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Mail className="h-4 w-4" aria-hidden="true" />
                       <span>Send Email</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </a>
                   </Magnet>
 
@@ -143,16 +143,16 @@ export function ContactSection() {
                       type="button"
                       onClick={handleCopyEmail}
                       aria-label="Copy email address to clipboard"
-                      className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#050505]/75 px-5 text-[10px] tracking-[0.2em] uppercase text-[#F5F2FF] backdrop-blur-sm transition-all hover:text-[#D6B5FF] hover:shadow-[0_0_20px_rgba(120,0,255,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
+                      className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#050505]/75 px-5 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] backdrop-blur-sm transition-all hover:text-[#D6B5FF] hover:shadow-[0_0_20px_rgba(120,0,255,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
                     >
                       {copied ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-[#D6B5FF]" aria-hidden="true" />
+                          <Check className="h-4 w-4 text-[#D6B5FF]" aria-hidden="true" />
                           <span className="text-[#D6B5FF]">Email Copied</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
+                          <Copy className="h-4 w-4 text-[#B66AFF]" aria-hidden="true" />
                           <span>Copy Email</span>
                         </>
                       )}
@@ -169,8 +169,8 @@ export function ContactSection() {
               <div className="space-y-4 border-t border-[#302044]/75 pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:border-[#302044]/75 lg:pt-0 lg:pl-8">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2.5">
-                    <Phone className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
-                    <span className="font-tech text-[10px] tracking-[0.24em] uppercase text-[#B66AFF]">
+                    <Phone className="h-4 w-4 text-[#B66AFF]" aria-hidden="true" />
+                    <span className="font-tech text-xs font-medium tracking-[0.15em] uppercase text-[#B66AFF]">
                       PHONE // DIRECT LINE
                     </span>
                   </div>
@@ -182,7 +182,7 @@ export function ContactSection() {
                     {PORTFOLIO_PROFILE.phoneDisplay}
                   </a>
 
-                  <p className="text-xs leading-relaxed text-[#9993A8] sm:text-sm">
+                  <p className="text-sm leading-relaxed text-[#C4BCD6] sm:text-[15px]">
                     Direct phone contact for internship scheduling and engineering discussions.
                   </p>
                 </div>
@@ -192,11 +192,11 @@ export function ContactSection() {
                     <a
                       href={PORTFOLIO_PROFILE.phoneHref}
                       aria-label={`Call ${PORTFOLIO_PROFILE.phoneDisplay}`}
-                      className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#050505]/75 px-5 text-[10px] tracking-[0.2em] uppercase text-[#F5F2FF] backdrop-blur-sm transition-all hover:text-[#D6B5FF] hover:shadow-[0_0_20px_rgba(120,0,255,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
+                      className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#050505]/75 px-5 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] backdrop-blur-sm transition-all hover:text-[#D6B5FF] hover:shadow-[0_0_20px_rgba(120,0,255,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
                     >
-                      <Phone className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
+                      <Phone className="h-4 w-4 text-[#B66AFF]" aria-hidden="true" />
                       <span>Call Phone</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-[#D6B5FF]" aria-hidden="true" />
+                      <ArrowUpRight className="h-4 w-4 text-[#D6B5FF]" aria-hidden="true" />
                     </a>
                   </Magnet>
                 </div>
@@ -209,15 +209,15 @@ export function ContactSection() {
         <FadeIn delay={0.14} y={20} className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
           {/* Coordinates / Location Node */}
           <div className="holo-reticle flex flex-col justify-between bg-[#10091B]/35 p-5 backdrop-blur-sm">
-            <div className="flex items-center gap-2 text-[10px] tracking-[0.22em] uppercase text-[#B66AFF]">
-              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-xs font-medium tracking-[0.14em] uppercase text-[#B66AFF]">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
               <span className="font-tech">COORDINATES</span>
             </div>
             <div className="mt-3">
               <p className="font-display text-xl font-bold leading-tight text-[#F5F2FF] first-letter:text-[1.18em] sm:text-2xl">
                 {PORTFOLIO_PROFILE.location}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#9993A8]">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#C4BCD6]">
                 Open to remote, hybrid, and on-site AI/ML internship roles.
               </p>
             </div>
@@ -235,13 +235,13 @@ export function ContactSection() {
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <LinkedInIcon className="h-4 w-4 text-[#B66AFF]" />
-                    <span className="font-tech text-[10px] tracking-[0.22em] uppercase text-[#D6B5FF]">
+                    <LinkedInIcon className="h-4.5 w-4.5 text-[#B66AFF]" />
+                    <span className="font-tech text-xs font-medium tracking-[0.14em] uppercase text-[#D6B5FF]">
                       LINKEDIN
                     </span>
                   </div>
                   <ArrowUpRight
-                    className="h-4 w-4 text-[#D6B5FF] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="h-4.5 w-4.5 text-[#D6B5FF] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
                 </div>
@@ -250,7 +250,7 @@ export function ContactSection() {
                   <span className="font-display block text-xl font-bold text-[#F5F2FF] transition-colors group-hover:text-[#D6B5FF]">
                     LinkedIn Profile
                   </span>
-                  <span className="font-tech mt-1 block truncate text-[10px] tracking-[0.12em] uppercase text-[#9993A8]">
+                  <span className="font-tech mt-1 block truncate text-xs tracking-[0.08em] uppercase text-[#C4BCD6]">
                     /in/dhayanithimaran
                   </span>
                 </div>
@@ -269,13 +269,13 @@ export function ContactSection() {
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <GitHubIcon className="h-4 w-4 text-[#B66AFF]" />
-                    <span className="font-tech text-[10px] tracking-[0.22em] uppercase text-[#D6B5FF]">
+                    <GitHubIcon className="h-4.5 w-4.5 text-[#B66AFF]" />
+                    <span className="font-tech text-xs font-medium tracking-[0.14em] uppercase text-[#D6B5FF]">
                       GITHUB
                     </span>
                   </div>
                   <ArrowUpRight
-                    className="h-4 w-4 text-[#D6B5FF] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="h-4.5 w-4.5 text-[#D6B5FF] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
                 </div>
@@ -284,7 +284,7 @@ export function ContactSection() {
                   <span className="font-display block text-xl font-bold text-[#F5F2FF] transition-colors group-hover:text-[#D6B5FF]">
                     GitHub Profile
                   </span>
-                  <span className="font-tech mt-1 block truncate text-[10px] tracking-[0.12em] uppercase text-[#9993A8]">
+                  <span className="font-tech mt-1 block truncate text-xs tracking-[0.08em] uppercase text-[#C4BCD6]">
                     @dhayanithimaran007-hub
                   </span>
                 </div>

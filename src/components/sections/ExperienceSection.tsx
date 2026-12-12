@@ -138,19 +138,19 @@ export function ExperienceSection() {
                       }`}
                     >
                       <span className="h-px w-10 bg-gradient-to-r from-[#7800FF] to-[#B66AFF]" aria-hidden="true" />
-                      <span className="font-tech text-[10px] tracking-[0.22em] uppercase text-[#D6B5FF]">
+                      <span className="font-tech text-xs font-medium tracking-[0.13em] uppercase text-[#D6B5FF]">
                         NODE 0{idx + 1} // {entry.kind === 'internship' ? 'INDUSTRY ROLE' : 'HACKATHON'}
                       </span>
                     </div>
 
                     {entry.period ? (
-                      <div className="font-tech mt-3 inline-flex items-center gap-2 border-b border-[#302044] pb-1.5 text-xs tracking-[0.16em] uppercase text-[#B66AFF]">
-                        <Calendar className="h-3.5 w-3.5 text-[#D6B5FF]" aria-hidden="true" />
+                      <div className="font-tech mt-3 inline-flex items-center gap-2 border-b border-[#302044] pb-1.5 text-[13px] font-medium tracking-[0.1em] uppercase text-[#B66AFF]">
+                        <Calendar className="h-4 w-4 text-[#D6B5FF]" aria-hidden="true" />
                         <span>{entry.period}</span>
                       </div>
                     ) : null}
 
-                    <p className="mt-2 max-w-xs text-xs text-[#9993A8]">
+                    <p className="mt-2 max-w-xs text-sm text-[#C4BCD6]">
                       {entry.organization}
                     </p>
                   </div>
@@ -173,7 +173,7 @@ export function ExperienceSection() {
                           {entry.badgeLabels.map((statusLabel, sIdx) => (
                             <span
                               key={statusLabel}
-                              className={`font-tech px-2.5 py-0.5 text-[9px] tracking-[0.2em] uppercase ${
+                              className={`font-tech px-3 py-1 text-[11px] font-medium tracking-[0.13em] uppercase ${
                                 sIdx === 1 || entry.kind === 'internship'
                                   ? 'border-l-2 border-[#D6B5FF] bg-[#7800FF]/20 text-[#F5F2FF]'
                                   : 'border-l-2 border-[#7800FF] bg-[#10091B]/80 text-[#D6B5FF]'
@@ -183,27 +183,27 @@ export function ExperienceSection() {
                             </span>
                           ))}
                         </div>
-                        <Icon className="h-4 w-4 text-[#B66AFF]" aria-hidden="true" />
+                        <Icon className="h-4.5 w-4.5 text-[#B66AFF]" aria-hidden="true" />
                       </div>
 
                       <div className="mt-4">
                         <h3 className="font-display text-2xl font-bold text-[#F5F2FF] sm:text-3xl">
                           {entry.title}
                         </h3>
-                        <p className="font-tech mt-1 text-xs tracking-[0.16em] uppercase text-[#B66AFF]">
+                        <p className="font-tech mt-1.5 text-xs font-medium tracking-[0.11em] uppercase text-[#B66AFF] sm:text-[13px]">
                           {entry.subtitle}
                         </p>
                       </div>
 
                       {/* Mobile/tablet inline date & org metadata */}
-                      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[#9993A8] lg:hidden">
+                      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-[#C4BCD6] lg:hidden">
                         <span className="inline-flex items-center gap-1.5">
-                          <MapPin className="h-3.5 w-3.5 text-[#7800FF]" aria-hidden="true" />
+                          <MapPin className="h-4 w-4 text-[#7800FF]" aria-hidden="true" />
                           {entry.organization}
                         </span>
                         {entry.period ? (
                           <span className="inline-flex items-center gap-1.5 text-[#D6B5FF]">
-                            <Calendar className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
+                            <Calendar className="h-4 w-4 text-[#B66AFF]" aria-hidden="true" />
                             {entry.period}
                           </span>
                         ) : null}
@@ -216,7 +216,7 @@ export function ExperienceSection() {
                           {entry.bullets.map((bullet) => (
                             <li
                               key={bullet}
-                              className="flex items-start gap-3 text-sm leading-relaxed text-[#F5F2FF]/88"
+                              className="flex items-start gap-3 text-[15px] leading-relaxed text-[#F5F2FF]/92"
                             >
                               <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#B66AFF]" aria-hidden="true" />
                               <span>{bullet}</span>
@@ -226,17 +226,17 @@ export function ExperienceSection() {
                       ) : null}
 
                       {entry.description ? (
-                        <p className="text-sm leading-relaxed text-[#9993A8]">
+                        <p className="text-[15px] leading-relaxed text-[#C4BCD6]">
                           {entry.description}
                         </p>
                       ) : null}
 
                       {entry.tags && entry.tags.length > 0 ? (
-                        <div className="mt-5 flex flex-wrap gap-2">
+                        <div className="mt-5 flex flex-wrap gap-2.5">
                           {entry.tags.map((tag) => (
                             <span
                               key={tag}
-                              className="font-tech border-b border-[#7800FF]/55 bg-[#050505]/50 px-2.5 py-1 text-[10px] tracking-[0.14em] uppercase text-[#D6B5FF]"
+                              className="font-tech border-b border-[#7800FF]/55 bg-[#050505]/60 px-3 py-1.5 text-xs font-medium tracking-[0.09em] uppercase text-[#E4D4FF]"
                             >
                               {tag}
                             </span>
@@ -249,10 +249,10 @@ export function ExperienceSection() {
                           href={entry.websiteUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="holo-reticle font-tech mt-5 inline-flex items-center gap-1.5 bg-[#050505]/70 px-4 py-2 text-[10px] tracking-[0.16em] uppercase text-[#F5F2FF] transition-all hover:text-[#D6B5FF] hover:shadow-[0_0_18px_rgba(120,0,255,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
+                          className="holo-reticle font-tech mt-5 inline-flex items-center gap-2 bg-[#050505]/70 px-4 py-2 text-xs font-medium tracking-[0.12em] uppercase text-[#F5F2FF] transition-all hover:text-[#D6B5FF] hover:shadow-[0_0_18px_rgba(120,0,255,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
                         >
                           <span>Official Website</span>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
+                          <ArrowUpRight className="h-4 w-4 text-[#B66AFF]" aria-hidden="true" />
                         </a>
                       ) : null}
                     </HoloSurface>

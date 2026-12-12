@@ -148,7 +148,7 @@ export function ProjectCaseOverlay({
         >
           {/* 0: Meta case badge */}
           <div
-            className="vx-case-item font-tech flex items-center gap-2 text-[11px] tracking-[0.16em] uppercase text-[#9993A8]"
+            className="vx-case-item font-tech flex items-center gap-2 text-xs font-medium tracking-[0.12em] uppercase text-[#C4BCD6]"
             style={{ transitionDelay: itemDelay(0) }}
           >
             <span
@@ -184,15 +184,15 @@ export function ProjectCaseOverlay({
 
           {/* 3: Open Problem / Engineering Solution Stratum */}
           <div
-            className="vx-case-item mt-4 space-y-3 text-xs leading-relaxed text-[#9993A8] sm:text-sm"
+            className="vx-case-item mt-4 space-y-3 text-sm leading-relaxed text-[#C4BCD6] sm:text-[15px]"
             style={{ transitionDelay: itemDelay(3) }}
           >
-            <p className="text-[#F5F2FF]/88">{project.description}</p>
-            <div className="border-l-2 border-[#7800FF] pl-3.5 text-xs">
-              <span className="font-tech block text-[9px] tracking-[0.18em] uppercase text-[#B66AFF]">
+            <p className="text-[#F5F2FF]">{project.description}</p>
+            <div className="border-l-2 border-[#7800FF] pl-3.5 text-sm">
+              <span className="font-tech block text-[11px] font-medium tracking-[0.13em] uppercase text-[#B66AFF]">
                 ENGINEERING SOLUTION
               </span>
-              <p className="mt-1 leading-relaxed text-[#9993A8]">{project.solution}</p>
+              <p className="mt-1 leading-relaxed text-[#C4BCD6]">{project.solution}</p>
             </div>
           </div>
 
@@ -208,7 +208,7 @@ export function ProjectCaseOverlay({
                   <span className="font-display block text-2xl font-bold tracking-tight text-[#F5F2FF] sm:text-3xl">
                     <AnimatedStatValue rawValue={stat.value} triggerKey={openIndex ?? -1} />
                   </span>
-                  <span className="font-tech mt-0.5 block text-[10px] tracking-[0.12em] uppercase text-[#9993A8]">
+                  <span className="font-tech mt-0.5 block text-[11px] font-medium tracking-[0.1em] uppercase text-[#C4BCD6]">
                     {stat.label}
                   </span>
                 </div>
@@ -216,8 +216,8 @@ export function ProjectCaseOverlay({
             </div>
 
             {project.metricsDisclaimer ? (
-              <p className="mt-2.5 flex items-start gap-1.5 text-[10px] leading-snug text-[#9993A8]">
-                <Info className="mt-0.5 h-3 w-3 shrink-0 text-[#B66AFF]" aria-hidden="true" />
+              <p className="mt-2.5 flex items-start gap-1.5 text-xs leading-snug text-[#C4BCD6]">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B66AFF]" aria-hidden="true" />
                 <span>{project.metricsDisclaimer}</span>
               </p>
             ) : null}
@@ -225,12 +225,12 @@ export function ProjectCaseOverlay({
 
           {/* 5: Role / Tech Stack & Unboxed Reticle Screenshots Switcher */}
           <div
-            className="vx-case-item mt-4 space-y-3 text-xs"
+            className="vx-case-item mt-4 space-y-3 text-sm"
             style={{ transitionDelay: itemDelay(5) }}
           >
             <div className="holo-beam-left h-px w-full opacity-55" aria-hidden="true" />
             <div className="flex items-center justify-between gap-3 py-1">
-              <span className="font-tech text-[10px] tracking-[0.14em] uppercase text-[#9993A8]">
+              <span className="font-tech text-[11px] font-medium tracking-[0.12em] uppercase text-[#C4BCD6]">
                 Focus Role
               </span>
               <span className="text-right font-medium text-[#F5F2FF]">{activeMeta.role}</span>
@@ -239,14 +239,14 @@ export function ProjectCaseOverlay({
             <div className="holo-beam-left h-px w-full opacity-35" aria-hidden="true" />
 
             <div>
-              <span className="font-tech mb-2 block text-[10px] tracking-[0.14em] uppercase text-[#9993A8]">
+              <span className="font-tech mb-2 block text-[11px] font-medium tracking-[0.12em] uppercase text-[#C4BCD6]">
                 Technology Stack
               </span>
               <div className="flex flex-wrap gap-2">
                 {project.technologies.map((tech) => (
                   <span
                     key={tech}
-                    className="font-tech border-b border-[#B66AFF]/45 bg-[#10091B]/65 px-2.5 py-0.5 text-[10px] tracking-[0.1em] uppercase text-[#D6B5FF]"
+                    className="font-tech border-b border-[#B66AFF]/45 bg-[#10091B]/70 px-2.5 py-1 text-xs font-medium tracking-[0.08em] uppercase text-[#E4D4FF]"
                   >
                     {tech}
                   </span>
@@ -256,17 +256,17 @@ export function ProjectCaseOverlay({
 
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <span className="font-tech text-[10px] tracking-[0.14em] uppercase text-[#9993A8]">
+                <span className="font-tech text-[11px] font-medium tracking-[0.12em] uppercase text-[#C4BCD6]">
                   Architecture Views
                 </span>
                 <div className="flex gap-1.5">
                   <button
                     type="button"
                     onClick={() => setPreviewState({ key: openIndex, mode: 'primary' })}
-                    className={`font-tech px-2 py-0.5 text-[9px] tracking-[0.12em] uppercase transition-colors ${
+                    className={`font-tech px-2.5 py-1 text-[11px] font-medium tracking-[0.1em] uppercase transition-colors ${
                       previewMode === 'primary'
                         ? 'bg-[#7800FF] text-[#F5F2FF]'
-                        : 'text-[#9993A8] hover:text-[#F5F2FF]'
+                        : 'text-[#C4BCD6] hover:text-[#F5F2FF]'
                     }`}
                   >
                     Overview
@@ -274,10 +274,10 @@ export function ProjectCaseOverlay({
                   <button
                     type="button"
                     onClick={() => setPreviewState({ key: openIndex, mode: 'secondary' })}
-                    className={`font-tech px-2 py-0.5 text-[9px] tracking-[0.12em] uppercase transition-colors ${
+                    className={`font-tech px-2.5 py-1 text-[11px] font-medium tracking-[0.1em] uppercase transition-colors ${
                       previewMode === 'secondary'
                         ? 'bg-[#7800FF] text-[#F5F2FF]'
-                        : 'text-[#9993A8] hover:text-[#F5F2FF]'
+                        : 'text-[#C4BCD6] hover:text-[#F5F2FF]'
                     }`}
                   >
                     Pipeline
@@ -329,17 +329,17 @@ export function ProjectCaseOverlay({
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#0B0B12]/90 px-4 text-[10px] tracking-[0.14em] uppercase text-[#F5F2FF] transition-colors hover:text-[#D6B5FF]"
+                  className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#0B0B12]/90 px-4 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] transition-colors hover:text-[#D6B5FF]"
                 >
-                  <FolderGit2 className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
+                  <FolderGit2 className="h-4 w-4 text-[#B66AFF]" aria-hidden="true" />
                   <span>GitHub</span>
                 </a>
               ) : !project.internalTargetId ? (
                 <span
-                  className="font-tech inline-flex h-11 items-center gap-2 border-l border-[#302044] pl-3 text-[10px] tracking-[0.12em] uppercase text-[#9993A8]"
+                  className="font-tech inline-flex h-11 items-center gap-2 border-l border-[#302044] pl-3 text-[11px] font-medium tracking-[0.1em] uppercase text-[#C4BCD6]"
                   title={project.githubStatus}
                 >
-                  <FolderGit2 className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
+                  <FolderGit2 className="h-4 w-4 text-[#B66AFF]" aria-hidden="true" />
                   <span>{project.githubStatus}</span>
                 </span>
               ) : null}

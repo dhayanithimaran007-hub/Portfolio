@@ -55,7 +55,7 @@ export function AboutSection() {
         <FadeIn delay={0} y={24} duration={0.7} className="mb-8 space-y-3 lg:mb-10">
           <div className="flex items-center gap-3">
             <span className="h-px w-8 bg-[#B66AFF]" aria-hidden="true" />
-            <span className="font-tech text-[10px] tracking-[0.26em] uppercase text-[#B66AFF]">
+            <span className="font-tech text-xs font-medium tracking-[0.16em] uppercase text-[#B66AFF] sm:text-[13px]">
               01 // ABOUT ME
             </span>
           </div>
@@ -113,11 +113,11 @@ export function AboutSection() {
 
                   {/* Top studio telemetry label */}
                   <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex items-center justify-between gap-2">
-                    <span className="font-tech inline-flex items-center gap-1.5 bg-[#050505]/75 px-2.5 py-1 text-[9px] tracking-[0.2em] uppercase text-[#D6B5FF] backdrop-blur-sm">
-                      <Sparkles className="h-3 w-3 text-[#B66AFF]" aria-hidden="true" />
+                    <span className="font-tech inline-flex items-center gap-1.5 bg-[#050505]/80 px-3 py-1 text-[11px] font-medium tracking-[0.12em] uppercase text-[#D6B5FF] backdrop-blur-sm">
+                      <Sparkles className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
                       ENGINEER PROFILE
                     </span>
-                    <span className="tech-dot h-1.5 w-1.5 bg-[#D6B5FF]" aria-hidden="true" />
+                    <span className="tech-dot h-2 w-2 bg-[#D6B5FF]" aria-hidden="true" />
                   </div>
 
                   {/* Smooth bottom gradient vignette melting portrait base into dark obsidian canvas */}
@@ -129,10 +129,10 @@ export function AboutSection() {
                   {/* Bottom illuminated baseline identity label */}
                   <div className="pointer-events-none absolute inset-x-5 bottom-4 z-20 flex items-end justify-between gap-3">
                     <div className="border-l-2 border-[#B66AFF] pl-3">
-                      <span className="font-display block text-base font-bold tracking-tight text-[#F5F2FF]">
+                      <span className="font-display block text-lg font-bold tracking-tight text-[#F5F2FF]">
                         {PORTFOLIO_PROFILE.name}
                       </span>
-                      <span className="font-tech block text-[9px] tracking-[0.18em] uppercase text-[#D6B5FF]">
+                      <span className="font-tech block text-[11px] font-medium tracking-[0.12em] uppercase text-[#D6B5FF]">
                         B.E. CSE &bull; 2025–2029
                       </span>
                     </div>
@@ -143,7 +143,7 @@ export function AboutSection() {
               {/* Overlapping Chamfered Floating Satellite Pill (depth-layered offset) */}
               <motion.div
                 style={{ y: offsetPanelY, willChange: 'transform' }}
-                className="relative z-30 -mt-5 ml-auto max-w-[300px] sm:mr-2"
+                className="relative z-30 -mt-5 ml-auto max-w-[330px] sm:mr-2"
               >
                 <HoloSurface
                   variant="chamfer"
@@ -151,17 +151,17 @@ export function AboutSection() {
                 >
                   <div className="flex items-center justify-between gap-3.5">
                     <div>
-                      <div className="font-tech flex items-center gap-1.5 text-[9px] tracking-[0.2em] uppercase text-[#B66AFF]">
+                      <div className="font-tech flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#B66AFF]">
                         <Cpu className="h-3.5 w-3.5 text-[#D6B5FF]" aria-hidden="true" />
                         <span>AGENT SYSTEMS</span>
                       </div>
-                      <p className="font-tech mt-0.5 text-[10px] tracking-[0.14em] uppercase text-[#F5F2FF]/90">
+                      <p className="font-tech mt-0.5 text-xs font-medium tracking-[0.08em] uppercase text-[#F5F2FF]">
                         LangGraph &bull; Ollama &bull; LLMs
                       </p>
                     </div>
-                    <span className="font-tech border-l border-[#302044] pl-3 text-right text-[9px] tracking-[0.16em] uppercase text-[#D6B5FF]">
+                    <span className="font-tech border-l border-[#302044] pl-3 text-right text-[11px] font-medium tracking-[0.1em] uppercase text-[#D6B5FF]">
                       BICS Global
-                      <span className="block text-[#9993A8]">AI/ML Intern</span>
+                      <span className="block text-[#C4BCD6]">AI/ML Intern</span>
                     </span>
                   </div>
                 </HoloSurface>
@@ -174,7 +174,7 @@ export function AboutSection() {
             {/* Explicit Structured Identity & Specialization */}
             <FadeIn delay={0.1} y={18} className="space-y-3 border-l-2 border-[#7800FF] pl-4 sm:pl-5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="font-tech text-[10px] tracking-[0.22em] uppercase text-[#B66AFF]">
+                <span className="font-tech text-xs font-medium tracking-[0.14em] uppercase text-[#B66AFF]">
                   IDENTITY // AI &amp; SOFTWARE ENGINEER
                 </span>
               </div>
@@ -183,22 +183,22 @@ export function AboutSection() {
                 <h3 className="font-display text-2xl font-bold text-[#F5F2FF] sm:text-3xl">
                   {PORTFOLIO_PROFILE.name}
                 </h3>
-                <p className="mt-1 text-sm font-medium text-[#D6B5FF] sm:text-base">
+                <p className="mt-1 text-base font-medium text-[#D6B5FF]">
                   Computer Science Engineering Student
                 </p>
-                <p className="font-tech mt-0.5 text-[11px] tracking-[0.16em] uppercase text-[#9993A8]">
+                <p className="font-tech mt-1 text-xs font-medium tracking-[0.11em] uppercase text-[#C4BCD6]">
                   AI/ML Engineer <span className="mx-1.5 text-[#7800FF]">|</span> Full-Stack Developer
                 </p>
               </div>
 
               {/* Domain Interest Tags */}
-              <div className="flex flex-wrap gap-2 pt-1">
+              <div className="flex flex-wrap gap-2.5 pt-1">
                 {ABOUT_INTERESTS.map((topic) => (
                   <span
                     key={topic}
-                    className="font-tech inline-flex items-center gap-1.5 border-b border-[#7800FF]/55 bg-[#10091B]/70 px-2.5 py-1 text-[10px] tracking-[0.12em] uppercase text-[#D6B5FF]"
+                    className="font-tech inline-flex items-center gap-2 border-b border-[#7800FF]/55 bg-[#10091B]/75 px-3 py-1.5 text-xs font-medium tracking-[0.08em] uppercase text-[#E4D4FF]"
                   >
-                    <span className="h-1 w-1 bg-[#B66AFF]" aria-hidden="true" />
+                    <span className="h-1.5 w-1.5 bg-[#B66AFF]" aria-hidden="true" />
                     {topic}
                   </span>
                 ))}
@@ -219,17 +219,17 @@ export function AboutSection() {
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-4">
                 <div>
-                  <span className="font-tech flex items-center gap-1.5 text-[9px] tracking-[0.2em] uppercase text-[#9993A8]">
-                    <GraduationCap className="h-3 w-3 text-[#B66AFF]" aria-hidden="true" />
+                  <span className="font-tech flex items-center gap-1.5 text-[11px] font-medium tracking-[0.12em] uppercase text-[#C4BCD6]">
+                    <GraduationCap className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
                     INSTITUTION
                   </span>
-                  <p className="mt-1 text-sm font-semibold text-[#F5F2FF]">
+                  <p className="mt-1 text-[15px] font-semibold text-[#F5F2FF]">
                     {ABOUT_COPY.institution}
                   </p>
                 </div>
 
                 <div>
-                  <span className="font-tech block text-[9px] tracking-[0.2em] uppercase text-[#9993A8]">
+                  <span className="font-tech block text-[11px] font-medium tracking-[0.12em] uppercase text-[#C4BCD6]">
                     ACADEMIC STANDING
                   </span>
                   <span className="font-display mt-0.5 block text-xl font-bold text-[#D6B5FF] sm:text-2xl">
@@ -238,11 +238,11 @@ export function AboutSection() {
                 </div>
 
                 <div>
-                  <span className="font-tech flex items-center gap-1.5 text-[9px] tracking-[0.2em] uppercase text-[#9993A8]">
-                    <MapPin className="h-3 w-3 text-[#B66AFF]" aria-hidden="true" />
+                  <span className="font-tech flex items-center gap-1.5 text-[11px] font-medium tracking-[0.12em] uppercase text-[#C4BCD6]">
+                    <MapPin className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
                     BASE LOCATION
                   </span>
-                  <span className="font-tech mt-1.5 block text-xs tracking-[0.14em] uppercase text-[#F5F2FF]">
+                  <span className="font-tech mt-1.5 block text-sm font-medium tracking-[0.08em] uppercase text-[#F5F2FF]">
                     {PORTFOLIO_PROFILE.location}
                   </span>
                 </div>
@@ -257,10 +257,10 @@ export function AboutSection() {
                 <button
                   type="button"
                   onClick={() => scrollTo('projects')}
-                  className="font-tech inline-flex h-11 items-center gap-2 border border-[#7800FF] bg-[#7800FF] px-6 text-[10px] font-medium tracking-[0.22em] uppercase text-[#F5F2FF] transition-all hover:border-[#B66AFF] hover:bg-[#7800FF]/90 hover:shadow-[0_0_24px_rgba(120,0,255,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
+                  className="font-tech inline-flex h-11 items-center gap-2 border border-[#7800FF] bg-[#7800FF] px-6 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] transition-all hover:border-[#B66AFF] hover:bg-[#7800FF]/90 hover:shadow-[0_0_24px_rgba(120,0,255,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
                 >
                   <span>View Engineering Projects</span>
-                  <ArrowDownRight className="h-3.5 w-3.5 text-[#D6B5FF]" aria-hidden="true" />
+                  <ArrowDownRight className="h-4 w-4 text-[#D6B5FF]" aria-hidden="true" />
                 </button>
               </Magnet>
 
@@ -268,7 +268,7 @@ export function AboutSection() {
                 <button
                   type="button"
                   onClick={() => scrollTo('contact')}
-                  className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#10091B]/65 px-6 text-[10px] tracking-[0.22em] uppercase text-[#F5F2FF] backdrop-blur-md transition-all hover:bg-[#10091B] hover:text-[#D6B5FF] hover:shadow-[0_0_20px_rgba(120,0,255,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
+                  className="holo-reticle font-tech inline-flex h-11 items-center gap-2 bg-[#10091B]/75 px-6 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] backdrop-blur-md transition-all hover:bg-[#10091B] hover:text-[#D6B5FF] hover:shadow-[0_0_20px_rgba(120,0,255,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B66AFF]"
                 >
                   <span>Let&apos;s Connect</span>
                 </button>

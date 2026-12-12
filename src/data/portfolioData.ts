@@ -90,13 +90,21 @@ export interface SkillCategory {
 export const PORTFOLIO_PROFILE = {
   brand: 'DM // PORTFOLIO',
   name: 'Dhayanithi Maran',
-  roleLine: 'Computer Science Engineering Student | AI/ML Engineer | Full-Stack Developer',
+  primaryRole: 'AI/ML Engineer',
+  roleLine: 'AI/ML Engineer | Computer Science Engineering Student',
   availability: 'OPEN TO AI/ML INTERNSHIP OPPORTUNITIES',
   heroHeadlineLine1: 'Engineering Intelligence.',
   heroHeadlineLine2: "Building What's Next.",
   heroDescription:
-    "I'm a Computer Science Engineering student passionate about Artificial Intelligence, Machine Learning, Generative AI and building intelligent software systems that solve real-world problems.",
+    'Computer Science Engineering student engineering applied machine learning systems, Generative AI pipelines, and multi-agent full-stack software.',
   heroTagline: 'Curious mind. Engineering mindset. Relentless execution.',
+  credibilityHighlights: [
+    'AI/ML Intern at BICS Global',
+    'Computer Science Engineering Student',
+    'Focus: AI & Machine Learning',
+  ],
+  // Set to your local PDF path (e.g. '/resume.pdf' in public/) or external URL to enable the Hero View Resume CTA
+  resumeUrl: undefined as string | undefined,
   email: 'dhayanithimaran.14@gmail.com',
   phoneDisplay: '+91 99626 79862',
   phoneHref: 'tel:+919962679862',

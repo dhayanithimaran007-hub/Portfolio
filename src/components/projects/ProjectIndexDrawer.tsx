@@ -44,13 +44,13 @@ export function ProjectIndexDrawer({
             data-ui-interactive="true"
           >
             <div className="mb-1 flex items-center justify-between border-b border-[#302044] pb-2 pt-1">
-              <span className="font-tech text-[10px] tracking-[0.22em] uppercase text-[#B66AFF]">
+              <span className="font-tech text-xs font-medium tracking-[0.14em] uppercase text-[#B66AFF]">
                 INDEX // {String(SPIRAL_PROJECTS.length).padStart(2, '0')} PORTFOLIO PROJECTS
               </span>
               <button
                 type="button"
                 onClick={onClose}
-                className="font-tech text-[10px] tracking-[0.16em] uppercase text-[#9993A8] transition-colors hover:text-[#F5F2FF]"
+                className="font-tech text-xs tracking-[0.11em] uppercase text-[#C4BCD6] transition-colors hover:text-[#F5F2FF]"
               >
                 ESC TO CLOSE
               </button>
@@ -77,7 +77,7 @@ export function ProjectIndexDrawer({
                       isActive ? 'text-[#F5F2FF]' : 'text-[#9993A8] hover:text-[#F5F2FF]'
                     }`}
                   >
-                    <span className="font-tech text-[11px] text-[#B66AFF]">
+                    <span className="font-tech text-xs font-semibold text-[#B66AFF]">
                       {String(i + 1).padStart(2, '0')}
                     </span>
 
@@ -93,11 +93,11 @@ export function ProjectIndexDrawer({
                       {item.project.name}
                     </span>
 
-                    <span className="hidden truncate pl-2 text-xs text-[#9993A8] opacity-85 sm:block">
+                    <span className="hidden truncate pl-2 text-sm text-[#C4BCD6] opacity-90 sm:block">
                       {item.project.headline}
                     </span>
 
-                    <span className="font-tech text-[10px] tracking-[0.14em] uppercase text-[#D6B5FF]/80">
+                    <span className="font-tech text-xs font-medium tracking-[0.1em] uppercase text-[#D6B5FF]">
                       {item.year}
                     </span>
                   </motion.button>

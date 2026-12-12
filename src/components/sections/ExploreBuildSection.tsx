@@ -29,7 +29,7 @@ export function ExploreBuildSection() {
           <div className="lg:col-span-4">
             <div className="space-y-6 lg:sticky lg:top-24">
               <FadeIn y={28} className="space-y-4">
-                <div className="font-tech flex items-center gap-3 text-[10px] tracking-[0.24em] uppercase text-[#B66AFF]">
+                <div className="font-tech flex items-center gap-3 text-xs font-medium tracking-[0.14em] uppercase text-[#B66AFF] sm:text-[13px]">
                   <span className="h-px w-8 bg-[#7800FF]" aria-hidden="true" />
                   <span>AREAS OF ACTIVE EXPLORATION</span>
                 </div>
@@ -51,13 +51,13 @@ export function ExploreBuildSection() {
                     {activeDomain.number}
                   </span>
                   <div className="-mt-6 space-y-2">
-                    <span className="font-tech block text-[9px] tracking-[0.22em] uppercase text-[#B66AFF]">
+                    <span className="font-tech block text-xs font-medium tracking-[0.12em] uppercase text-[#B66AFF]">
                       ACTIVE VECTOR // {activeDomain.tag}
                     </span>
                     <h3 className="font-display text-xl font-semibold text-[#F5F2FF]">
                       {activeDomain.title}
                     </h3>
-                    <p className="text-xs leading-relaxed text-[#9993A8]">
+                    <p className="text-sm leading-relaxed text-[#C4BCD6]">
                       {activeDomain.description}
                     </p>
                   </div>
@@ -66,18 +66,18 @@ export function ExploreBuildSection() {
 
               {/* Floating Research Topics Nebula Cloud (unboxed typographic labels) */}
               <FadeIn delay={0.14} y={18} className="space-y-3">
-                <span className="font-tech block text-[9px] tracking-[0.24em] uppercase text-[#9993A8]">
+                <span className="font-tech block text-xs font-medium tracking-[0.14em] uppercase text-[#C4BCD6]">
                   RESEARCH INTEREST CLUSTERS
                 </span>
                 <div className="flex flex-wrap gap-x-4 gap-y-2.5">
                   {RESEARCH_INTERESTS.map((topic, idx) => (
                     <span
                       key={topic.title}
-                      className={`font-tech inline-flex items-center gap-1.5 border-b border-[#302044]/75 pb-1 text-[10px] tracking-[0.14em] uppercase transition-colors hover:border-[#B66AFF] hover:text-[#D6B5FF] ${
-                        idx % 2 === 0 ? 'text-[#F5F2FF]/85' : 'text-[#9993A8]'
+                      className={`font-tech inline-flex items-center gap-1.5 border-b border-[#302044]/75 pb-1 text-xs font-medium tracking-[0.09em] uppercase transition-colors hover:border-[#B66AFF] hover:text-[#D6B5FF] ${
+                        idx % 2 === 0 ? 'text-[#F5F2FF]/92' : 'text-[#C8C0DA]'
                       }`}
                     >
-                      <span className="h-1 w-1 bg-[#B66AFF]" aria-hidden="true" />
+                      <span className="h-1.5 w-1.5 bg-[#B66AFF]" aria-hidden="true" />
                       {topic.title}
                     </span>
                   ))}
@@ -123,14 +123,14 @@ export function ExploreBuildSection() {
 
                       <div className="flex-1 space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="font-display text-[clamp(1.2rem,2.2vw,1.75rem)] font-semibold tracking-tight uppercase text-[#F5F2FF] transition-colors group-hover:text-[#D6B5FF]">
+                          <h3 className="font-display text-[clamp(1.25rem,2.2vw,1.75rem)] font-semibold tracking-tight uppercase text-[#F5F2FF] transition-colors group-hover:text-[#D6B5FF]">
                             {item.title}
                           </h3>
-                          <span className="font-tech border-l border-[#7800FF] pl-2.5 text-[9px] tracking-[0.2em] uppercase text-[#B66AFF]">
+                          <span className="font-tech border-l-2 border-[#7800FF] pl-2.5 text-[11px] font-medium tracking-[0.12em] uppercase text-[#D6B5FF]">
                             {item.tag}
                           </span>
                         </div>
-                        <p className="text-sm leading-relaxed text-[#9993A8] sm:text-[15px]">
+                        <p className="text-[15px] leading-relaxed text-[#C4BCD6] sm:text-base">
                           {item.description}
                         </p>
                       </div>
