@@ -1,7 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
-  <rect width="48" height="48" rx="10" fill="#050505"/>
-  <rect x="2" y="2" width="44" height="44" rx="8" stroke="#302044" stroke-width="2"/>
-  <path d="M12 16H19C23.418 16 27 19.582 27 24C27 28.418 23.418 32 19 32H12V16Z" stroke="#F5F2FF" stroke-width="2.5"/>
-  <path d="M30 32V16L35.5 24.5L41 16V32" stroke="#7800FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="35.5" cy="11" r="2.2" fill="#B66AFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="bgCore" cx="50%" cy="44%" r="58%">
+      <stop offset="0%" stop-color="#1E0B3B"/>
+      <stop offset="55%" stop-color="#0B0714"/>
+      <stop offset="100%" stop-color="#050505"/>
+    </radialGradient>
+    <radialGradient id="purpleAura" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#B66AFF" stop-opacity="0.45"/>
+      <stop offset="48%" stop-color="#7800FF" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#7800FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rimGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D6B5FF"/>
+      <stop offset="45%" stop-color="#7800FF"/>
+      <stop offset="100%" stop-color="#B66AFF"/>
+    </linearGradient>
+    <linearGradient id="hornGrad" x1="32" y1="9" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5F2FF"/>
+      <stop offset="30%" stop-color="#D6B5FF"/>
+      <stop offset="70%" stop-color="#B66AFF"/>
+      <stop offset="100%" stop-color="#7800FF"/>
+    </linearGradient>
+    <linearGradient id="skullRim" x1="32" y1="18" x2="32" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D6B5FF"/>
+      <stop offset="52%" stop-color="#B66AFF"/>
+      <stop offset="100%" stop-color="#7800FF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Obsidian Chamfered Badge -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bgCore)"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="url(#rimGrad)" stroke-width="2.2"/>
+  <circle cx="32" cy="30" r="24" fill="url(#purpleAura)"/>
+
+  <!-- Sweeping Dragon Horns -->
+  <path
+    d="M24.5 23.5C21 19.5 16.5 14 14 8.5C15.8 14.8 17.8 21.5 19.8 27.2Z"
+    fill="url(#hornGrad)"
+  />
+  <path
+    d="M39.5 23.5C43 19.5 47.5 14 50 8.5C48.2 14.8 46.2 21.5 44.2 27.2Z"
+    fill="url(#hornGrad)"
+  />
+
+  <!-- Lateral Cheek Spikes -->
+  <path d="M18.5 29L10 27.5L15.5 34.5L11.5 38.5L19.5 38Z" fill="#7800FF" stroke="#B66AFF" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M45.5 29L54 27.5L48.5 34.5L52.5 38.5L44.5 38Z" fill="#7800FF" stroke="#B66AFF" stroke-width="0.9" stroke-linejoin="round"/>
+
+  <!-- Sculpted Angular Dragon Skull & Snout -->
+  <path
+    d="M32 19L43.5 24.5L46 31.5L42 39.5L38.5 49.5L32 54.5L25.5 49.5L22 39.5L18 31.5L20.5 24.5Z"
+    fill="#10091B"
+    stroke="url(#skullRim)"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+
+  <!-- Forehead Crest & Nasal Bridge Highlights -->
+  <path d="M32 11.5L34.5 16.5L32 21.5L29.5 16.5Z" fill="#D6B5FF"/>
+  <path d="M23.5 26L32 29.5L40.5 26" stroke="#B66AFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 29.5V46.5" stroke="#7800FF" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Fierce Glowing Purple Reptilian Eyes with Vertical Slit Pupils -->
+  <path d="M20.5 30.2C23 29.8 26.2 31 28.4 33.4C26 34.6 22.8 34.2 20.5 32.5Z" fill="#F5F2FF" stroke="#B66AFF" stroke-width="0.8"/>
+  <path d="M43.5 30.2C41 29.8 37.8 31 35.6 33.4C38 34.6 41.2 34.2 43.5 32.5Z" fill="#F5F2FF" stroke="#B66AFF" stroke-width="0.8"/>
+  <ellipse cx="24.5" cy="32.2" rx="1.05" ry="2.2" fill="#050505"/>
+  <ellipse cx="39.5" cy="32.2" rx="1.05" ry="2.2" fill="#050505"/>
+
+  <!-- Subtle Snout Fangs & Nostrils -->
+  <path d="M28 48.5L29.2 52.2L30.5 48.5Z" fill="#F5F2FF"/>
+  <path d="M36 48.5L34.8 52.2L33.5 48.5Z" fill="#F5F2FF"/>
+  <circle cx="29.4" cy="44.2" r="1.1" fill="#B66AFF"/>
+  <circle cx="34.6" cy="44.2" r="1.1" fill="#B66AFF"/>
 </svg>

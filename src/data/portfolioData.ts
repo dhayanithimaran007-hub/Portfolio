@@ -123,6 +123,7 @@ export const HERO_INDICATORS = [
 
 export const ABOUT_COPY = {
   heading: 'Beyond the Code.',
+  portraitImage: '/images/dhayanithi-portrait.jpg',
   revealParagraph:
     "I'm a Computer Science Engineering student passionate about Artificial Intelligence, Machine Learning and building intelligent systems. I enjoy turning ambitious ideas into practical software, experimenting with multi-agent architectures and exploring how technology can solve real-world problems.",
   institution: 'Rajalakshmi Engineering College',

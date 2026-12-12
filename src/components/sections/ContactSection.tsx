@@ -214,7 +214,7 @@ export function ContactSection() {
               <span className="font-tech">COORDINATES</span>
             </div>
             <div className="mt-3">
-              <p className="font-display text-xl font-bold text-[#F5F2FF] sm:text-2xl">
+              <p className="font-display text-xl font-bold leading-tight text-[#F5F2FF] first-letter:text-[1.18em] sm:text-2xl">
                 {PORTFOLIO_PROFILE.location}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#9993A8]">

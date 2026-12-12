@@ -7,6 +7,13 @@ import { AnimatedText } from '../motion/AnimatedText'
 import { FadeIn } from '../motion/FadeIn'
 import { Magnet } from '../motion/Magnet'
 
+const ABOUT_INTERESTS = [
+  'Artificial Intelligence',
+  'Machine Learning',
+  'Generative AI',
+  'Multi-Agent Systems',
+]
+
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null)
   const prefersReduced = useReducedMotion()
@@ -17,7 +24,7 @@ export function AboutSection() {
   })
 
   const orbY = useTransform(scrollYProgress, [0, 1], prefersReduced ? [0, 0] : [50, -50])
-  const offsetPanelY = useTransform(scrollYProgress, [0, 1], prefersReduced ? [0, 0] : [26, -28])
+  const offsetPanelY = useTransform(scrollYProgress, [0, 1], prefersReduced ? [0, 0] : [20, -22])
 
   const scrollTo = (id: string) => {
     const el = document.getElementById(id)
@@ -44,70 +51,90 @@ export function AboutSection() {
       />
 
       <div className="relative z-10 mx-auto max-w-6xl pt-8 lg:pt-10">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* LEFT ASYMMETRIC COLUMN — Oversized Identity + Layered Holographic Telemetry */}
-          <div className="space-y-8 lg:col-span-5">
-            <FadeIn delay={0} y={28} duration={0.75} className="space-y-4">
-              <div className="flex items-center gap-3">
-                <span className="h-px w-8 bg-[#B66AFF]" aria-hidden="true" />
-                <span className="font-tech text-[10px] tracking-[0.26em] uppercase text-[#B66AFF]">
-                  01 // ABOUT ME
-                </span>
-              </div>
+        {/* Section Eyebrow & Display Title */}
+        <FadeIn delay={0} y={24} duration={0.7} className="mb-8 space-y-3 lg:mb-10">
+          <div className="flex items-center gap-3">
+            <span className="h-px w-8 bg-[#B66AFF]" aria-hidden="true" />
+            <span className="font-tech text-[10px] tracking-[0.26em] uppercase text-[#B66AFF]">
+              01 // ABOUT ME
+            </span>
+          </div>
 
-              <h2
-                id="about-heading"
-                className="font-display portfolio-heading-gradient text-[clamp(2.85rem,7.2vw,5.2rem)] font-bold uppercase leading-[0.94] tracking-tight"
-              >
-                {ABOUT_COPY.heading}
-              </h2>
-            </FadeIn>
+          <h2
+            id="about-heading"
+            className="font-display portfolio-heading-gradient text-[clamp(2.5rem,6.5vw,4.6rem)] font-bold uppercase leading-[0.94] tracking-tight"
+          >
+            {ABOUT_COPY.heading}
+          </h2>
+        </FadeIn>
 
-            {/* Primary Layered Glass Holographic Telemetry Surface (open bottom gradient fade, reticle ticks) */}
-            <FadeIn delay={0.12} y={24}>
-              <HoloSurface variant="plane" depth className="p-6 sm:p-7">
-                <div className="space-y-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-tech inline-flex items-center gap-2 text-[9px] tracking-[0.22em] uppercase text-[#D6B5FF]">
-                      <Sparkles className="h-3.5 w-3.5 text-[#B66AFF]" aria-hidden="true" />
-                      <span>ACTIVE PROFILE TELEMETRY</span>
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* LEFT COLUMN — Futuristic Holographic Studio Portrait Stage */}
+          <div className="lg:col-span-5">
+            <FadeIn delay={0.08} y={24} className="relative mx-auto max-w-[400px] lg:max-w-none">
+              <HoloSurface variant="chamfer" depth className="group p-2 sm:p-2.5">
+                <div className="relative aspect-[732/1024] w-full overflow-hidden bg-[#0B0B12]">
+                  {/* Original Unaltered Portrait Photograph (Natural 732x1024 Proportions) */}
+                  <img
+                    src={ABOUT_COPY.portraitImage}
+                    alt={`${PORTFOLIO_PROFILE.name} — ${PORTFOLIO_PROFILE.roleLine}`}
+                    width={732}
+                    height={1024}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                  />
+
+                  {/* Subtle obsidian & purple peripheral studio framing (keeps face naturally clear) */}
+                  <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        'radial-gradient(ellipse 84% 78% at 50% 42%, transparent 56%, rgba(120, 0, 255, 0.16) 82%, rgba(5, 5, 5, 0.72) 100%)',
+                    }}
+                    aria-hidden="true"
+                  />
+
+                  {/* Top obsidian fade for crisp HUD label readability */}
+                  <div
+                    className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#050505]/78 via-[#050505]/30 to-transparent"
+                    aria-hidden="true"
+                  />
+
+                  {/* Architectural corner reticle framing lines */}
+                  <span
+                    className="pointer-events-none absolute top-3.5 left-3.5 h-5 w-5 border-t border-l border-[#D6B5FF]/75"
+                    aria-hidden="true"
+                  />
+                  <span
+                    className="pointer-events-none absolute top-3.5 right-3.5 h-5 w-5 border-t border-r border-[#B66AFF]/75"
+                    aria-hidden="true"
+                  />
+
+                  {/* Top studio telemetry label */}
+                  <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex items-center justify-between gap-2">
+                    <span className="font-tech inline-flex items-center gap-1.5 bg-[#050505]/75 px-2.5 py-1 text-[9px] tracking-[0.2em] uppercase text-[#D6B5FF] backdrop-blur-sm">
+                      <Sparkles className="h-3 w-3 text-[#B66AFF]" aria-hidden="true" />
+                      ENGINEER PROFILE
                     </span>
                     <span className="tech-dot h-1.5 w-1.5 bg-[#D6B5FF]" aria-hidden="true" />
                   </div>
 
-                  <div className="space-y-4 border-l border-[#7800FF]/45 pl-4">
-                    <div>
-                      <span className="font-tech flex items-center gap-1.5 text-[9px] tracking-[0.2em] uppercase text-[#9993A8]">
-                        <GraduationCap className="h-3 w-3 text-[#B66AFF]" aria-hidden="true" />
-                        INSTITUTION
+                  {/* Smooth bottom gradient vignette melting portrait base into dark obsidian canvas */}
+                  <div
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#050505] via-[#050505]/80 to-transparent"
+                    aria-hidden="true"
+                  />
+
+                  {/* Bottom illuminated baseline identity label */}
+                  <div className="pointer-events-none absolute inset-x-5 bottom-4 z-20 flex items-end justify-between gap-3">
+                    <div className="border-l-2 border-[#B66AFF] pl-3">
+                      <span className="font-display block text-base font-bold tracking-tight text-[#F5F2FF]">
+                        {PORTFOLIO_PROFILE.name}
                       </span>
-                      <p className="mt-1 text-sm font-semibold text-[#F5F2FF]">
-                        {ABOUT_COPY.institution}
-                      </p>
-                      <p className="mt-0.5 text-xs text-[#9993A8]">{ABOUT_COPY.academicStatus}</p>
-                    </div>
-
-                    <div className="holo-beam-left h-px w-full opacity-50" aria-hidden="true" />
-
-                    <div className="flex flex-wrap items-baseline justify-between gap-3">
-                      <div>
-                        <span className="font-tech block text-[9px] tracking-[0.2em] uppercase text-[#9993A8]">
-                          ACADEMIC STANDING
-                        </span>
-                        <span className="font-display mt-0.5 block text-2xl font-bold text-[#D6B5FF]">
-                          {ABOUT_COPY.currentCgpa}
-                        </span>
-                      </div>
-
-                      <div className="text-right">
-                        <span className="font-tech flex items-center justify-end gap-1.5 text-[9px] tracking-[0.2em] uppercase text-[#9993A8]">
-                          <MapPin className="h-3 w-3 text-[#B66AFF]" aria-hidden="true" />
-                          BASE
-                        </span>
-                        <span className="font-tech mt-1 block text-xs tracking-[0.14em] uppercase text-[#F5F2FF]">
-                          {PORTFOLIO_PROFILE.location}
-                        </span>
-                      </div>
+                      <span className="font-tech block text-[9px] tracking-[0.18em] uppercase text-[#D6B5FF]">
+                        B.E. CSE &bull; 2025–2029
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -116,16 +143,19 @@ export function AboutSection() {
               {/* Overlapping Chamfered Floating Satellite Pill (depth-layered offset) */}
               <motion.div
                 style={{ y: offsetPanelY, willChange: 'transform' }}
-                className="relative z-20 -mt-3 ml-auto max-w-[320px] sm:mr-3"
+                className="relative z-30 -mt-5 ml-auto max-w-[300px] sm:mr-2"
               >
-                <HoloSurface variant="chamfer" className="px-5 py-3.5 shadow-[0_20px_44px_-12px_rgba(120,0,255,0.42)]">
-                  <div className="flex items-center justify-between gap-4">
+                <HoloSurface
+                  variant="chamfer"
+                  className="px-4 py-3 shadow-[0_20px_44px_-12px_rgba(120,0,255,0.45)]"
+                >
+                  <div className="flex items-center justify-between gap-3.5">
                     <div>
-                      <div className="font-tech flex items-center gap-2 text-[9px] tracking-[0.2em] uppercase text-[#B66AFF]">
+                      <div className="font-tech flex items-center gap-1.5 text-[9px] tracking-[0.2em] uppercase text-[#B66AFF]">
                         <Cpu className="h-3.5 w-3.5 text-[#D6B5FF]" aria-hidden="true" />
-                        <span>AGENT ARCHITECTURE</span>
+                        <span>AGENT SYSTEMS</span>
                       </div>
-                      <p className="font-tech mt-1 text-[10px] tracking-[0.14em] uppercase text-[#F5F2FF]/90">
+                      <p className="font-tech mt-0.5 text-[10px] tracking-[0.14em] uppercase text-[#F5F2FF]/90">
                         LangGraph &bull; Ollama &bull; LLMs
                       </p>
                     </div>
@@ -139,43 +169,90 @@ export function AboutSection() {
             </FadeIn>
           </div>
 
-          {/* RIGHT EDITORIAL COLUMN — Open Narrative Statement & Floating Focus Bar */}
-          <div className="flex flex-col justify-between space-y-7 lg:col-span-7 lg:pt-8">
-            <FadeIn delay={0.08} y={18} className="space-y-6">
-              <div className="font-tech flex items-center gap-2.5 text-[10px] tracking-[0.24em] uppercase text-[#9993A8]">
-                <span className="h-1.5 w-1.5 bg-[#7800FF]" aria-hidden="true" />
-                <span>ENGINEERING PHILOSOPHY &amp; RESEARCH ORIENTATION</span>
+          {/* RIGHT COLUMN — Introduction, Professional Identity, Academic Standing & Actions */}
+          <div className="flex flex-col justify-between space-y-6 lg:col-span-7">
+            {/* Explicit Structured Identity & Specialization */}
+            <FadeIn delay={0.1} y={18} className="space-y-3 border-l-2 border-[#7800FF] pl-4 sm:pl-5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="font-tech text-[10px] tracking-[0.22em] uppercase text-[#B66AFF]">
+                  IDENTITY // AI &amp; SOFTWARE ENGINEER
+                </span>
               </div>
 
+              <div>
+                <h3 className="font-display text-2xl font-bold text-[#F5F2FF] sm:text-3xl">
+                  {PORTFOLIO_PROFILE.name}
+                </h3>
+                <p className="mt-1 text-sm font-medium text-[#D6B5FF] sm:text-base">
+                  Computer Science Engineering Student
+                </p>
+                <p className="font-tech mt-0.5 text-[11px] tracking-[0.16em] uppercase text-[#9993A8]">
+                  AI/ML Engineer <span className="mx-1.5 text-[#7800FF]">|</span> Full-Stack Developer
+                </p>
+              </div>
+
+              {/* Domain Interest Tags */}
+              <div className="flex flex-wrap gap-2 pt-1">
+                {ABOUT_INTERESTS.map((topic) => (
+                  <span
+                    key={topic}
+                    className="font-tech inline-flex items-center gap-1.5 border-b border-[#7800FF]/55 bg-[#10091B]/70 px-2.5 py-1 text-[10px] tracking-[0.12em] uppercase text-[#D6B5FF]"
+                  >
+                    <span className="h-1 w-1 bg-[#B66AFF]" aria-hidden="true" />
+                    {topic}
+                  </span>
+                ))}
+              </div>
+            </FadeIn>
+
+            {/* Scroll-Driven Narrative Statement */}
+            <FadeIn delay={0.14} y={18} className="space-y-3">
               <AnimatedText
                 text={ABOUT_COPY.revealParagraph}
-                className="text-left text-[clamp(1.2rem,2.35vw,1.8rem)] leading-[1.48] font-medium text-[#F5F2FF]"
+                className="text-left text-[clamp(1.1rem,2.05vw,1.52rem)] leading-[1.52] font-medium text-[#F5F2FF]"
               />
             </FadeIn>
 
-            {/* Open Illuminated Separator & Focus Line */}
-            <FadeIn delay={0.14} y={20} className="space-y-5">
+            {/* Open Holographic Telemetry Strip (Institution, CGPA, Base) */}
+            <FadeIn delay={0.18} y={18} className="space-y-4">
               <div className="holo-beam-left h-px w-full" aria-hidden="true" />
 
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-4">
                 <div>
-                  <span className="font-tech block text-[9px] tracking-[0.22em] uppercase text-[#B66AFF]">
-                    CORE RESEARCH &amp; BUILD FOCUS
+                  <span className="font-tech flex items-center gap-1.5 text-[9px] tracking-[0.2em] uppercase text-[#9993A8]">
+                    <GraduationCap className="h-3 w-3 text-[#B66AFF]" aria-hidden="true" />
+                    INSTITUTION
                   </span>
-                  <p className="mt-1 text-sm font-medium text-[#D6B5FF] sm:text-base">
-                    {ABOUT_COPY.focusAreas}
+                  <p className="mt-1 text-sm font-semibold text-[#F5F2FF]">
+                    {ABOUT_COPY.institution}
                   </p>
                 </div>
 
-                <span className="font-tech shrink-0 text-[10px] tracking-[0.18em] uppercase text-[#9993A8]">
-                  B.E. CSE // 2025–2029
-                </span>
+                <div>
+                  <span className="font-tech block text-[9px] tracking-[0.2em] uppercase text-[#9993A8]">
+                    ACADEMIC STANDING
+                  </span>
+                  <span className="font-display mt-0.5 block text-xl font-bold text-[#D6B5FF] sm:text-2xl">
+                    {ABOUT_COPY.currentCgpa}
+                  </span>
+                </div>
+
+                <div>
+                  <span className="font-tech flex items-center gap-1.5 text-[9px] tracking-[0.2em] uppercase text-[#9993A8]">
+                    <MapPin className="h-3 w-3 text-[#B66AFF]" aria-hidden="true" />
+                    BASE LOCATION
+                  </span>
+                  <span className="font-tech mt-1.5 block text-xs tracking-[0.14em] uppercase text-[#F5F2FF]">
+                    {PORTFOLIO_PROFILE.location}
+                  </span>
+                </div>
               </div>
 
               <div className="holo-beam-left h-px w-full opacity-55" aria-hidden="true" />
             </FadeIn>
 
-            <FadeIn delay={0.18} y={22} className="flex flex-wrap items-center gap-4 pt-2" data-ui-interactive="true">
+            {/* Interactive Action Buttons */}
+            <FadeIn delay={0.2} y={20} className="flex flex-wrap items-center gap-4 pt-1" data-ui-interactive="true">
               <Magnet padding={70} strength={4}>
                 <button
                   type="button"
