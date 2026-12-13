@@ -12,6 +12,7 @@ import { ExperienceSection } from '../components/sections/ExperienceSection'
 import { ExploreBuildSection } from '../components/sections/ExploreBuildSection'
 import { ProjectsSection } from '../components/sections/ProjectsSection'
 import { SkillsSection } from '../components/sections/SkillsSection'
+import { TechnicalLeadershipSection } from '../components/sections/TechnicalLeadershipSection'
 import { useDragonInteraction } from '../hooks/useDragonInteraction'
 
 const DragonScene = lazy(() =>
@@ -116,6 +117,7 @@ export function PortfolioPage() {
         <ProjectsSection />
 
         <AchievementsSection />
+        <TechnicalLeadershipSection />
         <ExperienceSection />
         <SkillsSection />
         <ContactSection />

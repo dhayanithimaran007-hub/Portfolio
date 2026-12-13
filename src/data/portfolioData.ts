@@ -42,6 +42,16 @@ export interface ExperienceItem {
   focusTags: string[]
 }
 
+export interface OrganizationRoleItem {
+  id: string
+  role: string
+  organization: string
+  institution: string
+  category: string
+  summary: string
+  statusBadges: string[]
+}
+
 export interface ExploreBuildItem {
   number: string
   title: string
@@ -268,6 +278,19 @@ export const EXPERIENCES: ExperienceItem[] = [
       'Applying analytical and programming skills to practical tasks.',
     ],
     focusTags: ['Python', 'Machine Learning', 'Analytical Engineering'],
+  },
+]
+
+export const ORGANIZATION_ROLES: OrganizationRoleItem[] = [
+  {
+    id: 'blockchain-innovation-club-rec',
+    role: 'Technical Associate',
+    organization: 'Blockchain Innovation Club',
+    institution: 'Rajalakshmi Engineering College (REC)',
+    category: 'Student Organization / Technical Leadership',
+    summary:
+      'Serving as Technical Associate with the Blockchain Innovation Club, a student organization at Rajalakshmi Engineering College (REC) supporting technical association, peer learning, and engineering community involvement.',
+    statusBadges: ['TECHNICAL ASSOCIATE', 'STUDENT ORGANIZATION'],
   },
 ]
 
