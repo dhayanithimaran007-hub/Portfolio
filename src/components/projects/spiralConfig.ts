@@ -23,6 +23,7 @@ export interface SpiralSlotSpec {
   variant: 'primary' | 'secondary' | 'tertiary'
   meta: SpiralProjectMeta
   imageSrc: string
+  compactImageSrc: string
   subtitleTag: string
 }
 
@@ -116,6 +117,7 @@ export const SPIRAL_SLOT_SPECS: SpiralSlotSpec[] = Array.from({ length: 12 }, (_
     variant,
     meta,
     imageSrc: meta.project.primaryImage,
+    compactImageSrc: meta.project.compactImage,
     subtitleTag:
       turn === 1
         ? `DETAIL FOCUS · ${meta.stackSummary}`

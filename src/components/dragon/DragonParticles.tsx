@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { DragonInteractionState } from '../../hooks/useDragonInteraction'
+import type { AdaptiveParticleController } from './adaptiveQuality'
 import { getDragonQualityProfile } from './deviceQuality'
 import { createDragonGeometry } from './dragonGeometry'
 import {
@@ -27,6 +28,8 @@ interface DragonParticlesProps {
   interactionRef: React.RefObject<DragonInteractionState>
   isLoginOpen: boolean
   scrollProgressRef: React.RefObject<number>
+  controller: AdaptiveParticleController
+  isRenderingActive: boolean
   onDragonHoverChange?: (hovering: boolean) => void
 }
 
@@ -34,6 +37,8 @@ export function DragonParticles({
   interactionRef,
   isLoginOpen,
   scrollProgressRef,
+  controller,
+  isRenderingActive,
   onDragonHoverChange,
 }: DragonParticlesProps) {
   const rootGroupRef = useRef<THREE.Group>(null)
@@ -55,12 +60,13 @@ export function DragonParticles({
 
   const { camera, gl, size } = useThree()
 
-  // Lock hardware-tiered density once on mount so window resizes never regenerate 60k particles
+  // Allocate GPU buffers up to device ceiling once on mount; runtime FPS scaling updates setDrawRange only
   const quality = useMemo(() => getDragonQualityProfile(), [])
   const bundle = useMemo(
-    () => createDragonGeometry(quality.particleCount, quality.emberCount),
-    [quality.particleCount, quality.emberCount]
+    () => createDragonGeometry(quality.maxParticleCount, quality.maxEmberCount),
+    [quality.maxParticleCount, quality.maxEmberCount]
   )
+  const lastDrawCountsRef = useRef({ head: -1, body: -1, ember: -1 })
 
   const prevHoverRef = useRef(false)
   const cachedHitFoundRef = useRef(false)
@@ -88,6 +94,7 @@ export function DragonParticles({
       uAssemble: { value: 0 },
       uReducedMotion: { value: 0 },
       uPixelRatio: { value: Math.min(gl.getPixelRatio(), quality.maxDpr) },
+      uPointScale: { value: 1 },
       uPointerLocal: { value: new THREE.Vector3(0, 0.05, 0.5) },
       uPointerTrailLocal: { value: new THREE.Vector3(0, 0.05, 0.5) },
       uPointerVelLocal: { value: new THREE.Vector3() },
@@ -105,6 +112,7 @@ export function DragonParticles({
       uAssemble: { value: 0 },
       uReducedMotion: { value: 0 },
       uPixelRatio: { value: Math.min(gl.getPixelRatio(), quality.maxDpr) },
+      uPointScale: { value: 1 },
       uPointerLocal: { value: new THREE.Vector3(0, -0.8, 0.3) },
       uPointerTrailLocal: { value: new THREE.Vector3(0, -0.8, 0.3) },
       uPointerVelLocal: { value: new THREE.Vector3() },
@@ -168,6 +176,31 @@ export function DragonParticles({
     []
   )
 
+  // Apply initial conservative drawRange immediately and keep bounds synced with viewport changes
+  useEffect(() => {
+    const liveProfile = getDragonQualityProfile({ width: size.width, height: size.height })
+    const clampedDpr = Math.min(window.devicePixelRatio || 1, liveProfile.maxDpr)
+    gl.setPixelRatio(clampedDpr)
+    controller.applyProfileBounds(
+      liveProfile,
+      quality.maxParticleCount,
+      quality.maxEmberCount,
+      clampedDpr
+    )
+
+    const targetTotal = Math.round(controller.displayedParticles)
+    const activeHead = Math.min(bundle.head.count, Math.round(targetTotal * 0.56))
+    const activeBody = Math.min(bundle.body.count, Math.max(0, targetTotal - activeHead))
+    const activeEmber = Math.min(quality.maxEmberCount, Math.round(controller.displayedEmbers))
+
+    bundle.head.geometry.setDrawRange(0, activeHead)
+    bundle.body.geometry.setDrawRange(0, activeBody)
+    bundle.emberGeometry.setDrawRange(0, activeEmber)
+    lastDrawCountsRef.current.head = activeHead
+    lastDrawCountsRef.current.body = activeBody
+    lastDrawCountsRef.current.ember = activeEmber
+  }, [bundle, controller, gl, quality.maxEmberCount, quality.maxParticleCount, size.height, size.width])
+
   // Dispose geometries and shader materials cleanly on unmount
   useEffect(() => {
     const mats = [
@@ -229,18 +262,29 @@ export function DragonParticles({
     }
   }, [interactionRef])
 
-  // Framed so dragon occupies ~45-55% of hero without horn clipping below nav
+  // Mark adaptive controller paused immediately when visibility/intersection halts active loop
+  useEffect(() => {
+    if (!isRenderingActive) {
+      controller.recordFrame(0, performance.now(), false)
+    }
+  }, [controller, isRenderingActive])
+
+  // Framed so dragon occupies ~45-55% of hero without horn clipping below nav or colliding with mobile text
   const responsiveTransform = useMemo(() => {
     const aspect = size.width / Math.max(1, size.height)
+    const isPortrait = size.height > size.width
+    const isSmallMobile = size.width < 420
     const isMobile = size.width < 640
     const isTablet = size.width >= 640 && size.width < 1024
     if (isMobile) {
-      const mobileScale = Math.min(0.64, Math.max(0.46, aspect * 0.96))
-      return { scale: mobileScale, posY: 0.08 }
+      const mobileScale = isSmallMobile
+        ? Math.min(0.62, Math.max(0.49, aspect * 1.12))
+        : Math.min(0.68, Math.max(0.50, aspect * 1.12))
+      return { scale: mobileScale, posY: isPortrait ? 0.22 : 0.06 }
     }
     if (isTablet) {
-      const tabletScale = Math.min(0.92, Math.max(0.72, aspect * 0.86))
-      return { scale: tabletScale, posY: 0.04 }
+      const tabletScale = Math.min(0.92, Math.max(0.70, aspect * 0.92))
+      return { scale: tabletScale, posY: isPortrait ? 0.14 : 0.04 }
     }
     return { scale: 1.06, posY: 0.05 }
   }, [size.width, size.height])
@@ -264,19 +308,45 @@ export function DragonParticles({
       return
     }
 
+    // Measure FPS & slew particle counts smoothly via drawRange with zero buffer re-allocation
+    controller.recordFrame(rawDelta, performance.now(), isRenderingActive)
+    const activeTotal = Math.round(controller.displayedParticles)
+    const activeHead = Math.min(bundle.head.count, Math.round(activeTotal * 0.56))
+    const activeBody = Math.min(bundle.body.count, Math.max(0, activeTotal - activeHead))
+    const activeEmber = Math.min(quality.maxEmberCount, Math.round(controller.displayedEmbers))
+
+    const drawCache = lastDrawCountsRef.current
+    if (drawCache.head !== activeHead) {
+      bundle.head.geometry.setDrawRange(0, activeHead)
+      drawCache.head = activeHead
+    }
+    if (drawCache.body !== activeBody) {
+      bundle.body.geometry.setDrawRange(0, activeBody)
+      drawCache.body = activeBody
+    }
+    if (drawCache.ember !== activeEmber) {
+      bundle.emberGeometry.setDrawRange(0, activeEmber)
+      drawCache.ember = activeEmber
+    }
+
+    const densityRatio = quality.maxParticleCount > 0 ? activeTotal / quality.maxParticleCount : 1
+    const pointScale = 1.0 + (1.0 - Math.min(1, densityRatio)) * 0.16
+
     const reduced = st.reducedMotion
-    const dpr = Math.min(gl.getPixelRatio(), quality.maxDpr)
+    const dpr = Math.min(gl.getPixelRatio(), controller.dpr || quality.maxDpr)
     const assemble = assembleRef.current.value
 
     headMat.uniforms.uTime.value = elapsed
     headMat.uniforms.uAssemble.value = assemble
     headMat.uniforms.uReducedMotion.value = reduced ? 1 : 0
     headMat.uniforms.uPixelRatio.value = dpr
+    headMat.uniforms.uPointScale.value = pointScale
 
     bodyMat.uniforms.uTime.value = elapsed
     bodyMat.uniforms.uAssemble.value = assemble
     bodyMat.uniforms.uReducedMotion.value = reduced ? 1 : 0
     bodyMat.uniforms.uPixelRatio.value = dpr
+    bodyMat.uniforms.uPointScale.value = pointScale
 
     eyesMat.uniforms.uTime.value = elapsed
     eyesMat.uniforms.uAssemble.value = assemble
@@ -379,13 +449,18 @@ export function DragonParticles({
     const hoverRate = cursorNearDragon ? 6.0 : 3.8
     st.hoverEnergy += (targetHoverEnergy - st.hoverEnergy) * (1 - Math.exp(-hoverRate * dt))
 
-    const targetGlowEnergy = st.pointerInWindow && !isLoginOpen && !reduced ? 1 : 0
+    const targetGlowEnergy =
+      controller.effectsEnabled && st.pointerInWindow && !isLoginOpen && !reduced ? 1 : 0
     st.cursorGlowEnergy += (targetGlowEnergy - st.cursorGlowEnergy) * (1 - Math.exp(-5.5 * dt))
 
     if (glowMesh && glowMat) {
-      glowMesh.position.copy(smoothCursorWorldRef.current)
-      glowMesh.position.z = 1.25
-      glowMat.uniforms.uIntensity.value = st.cursorGlowEnergy * (hitFound ? 0.85 : 0.55)
+      const glowVisible = controller.effectsEnabled && st.cursorGlowEnergy > 0.005
+      glowMesh.visible = glowVisible
+      if (glowVisible) {
+        glowMesh.position.copy(smoothCursorWorldRef.current)
+        glowMesh.position.z = 1.25
+        glowMat.uniforms.uIntensity.value = st.cursorGlowEnergy * (hitFound ? 0.85 : 0.55)
+      }
     }
 
     headMat.uniforms.uPointerLocal.value.copy(st.localHit)

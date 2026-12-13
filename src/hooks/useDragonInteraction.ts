@@ -141,7 +141,7 @@ export function useDragonInteraction() {
   )
 
   const handlePointerMove = useCallback(
-    (e: PointerEvent | React.PointerEvent) => {
+    (e: { clientX: number; clientY: number }) => {
       pendingCoordsRef.current.x = e.clientX
       pendingCoordsRef.current.y = e.clientY
       pendingCoordsRef.current.has = true
@@ -165,18 +165,25 @@ export function useDragonInteraction() {
     st.pointerDirty = false
   }, [])
 
-  const triggerBurst = useCallback(() => {
-    const st = stateRef.current
-    if (st.reducedMotion || !st.pointerInWindow) return
-    st.burstPending = true
-    st.burstActive = true
-    st.burstProgress = 0.001
-    if (st.hasValidHit) {
-      st.burstCenter.copy(st.localHit)
-    } else {
-      st.burstCenter.set(0, 0.05, 0.45)
-    }
-  }, [])
+  const triggerBurst = useCallback(
+    (coords?: { clientX: number; clientY: number }) => {
+      if (coords) {
+        pendingCoordsRef.current.has = false
+        applyPointerSample(coords.clientX, coords.clientY)
+      }
+      const st = stateRef.current
+      if (st.reducedMotion || !st.pointerInWindow) return
+      st.burstPending = true
+      st.burstActive = true
+      st.burstProgress = 0.001
+      if (st.hasValidHit) {
+        st.burstCenter.copy(st.localHit)
+      } else {
+        st.burstCenter.set(0, 0.05, 0.45)
+      }
+    },
+    [applyPointerSample]
+  )
 
   return {
     stateRef,

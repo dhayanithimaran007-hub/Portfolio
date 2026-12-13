@@ -35,7 +35,7 @@ export function HeroSection({ hoverLabelRef }: HeroSectionProps) {
       ref={heroContainerRef}
       id="hero"
       aria-label="Hero introduction"
-      className="pointer-events-none relative z-20 mx-auto flex min-h-dvh w-full max-w-[1640px] flex-col justify-between px-6 pt-[4.75rem] pb-4 sm:px-10 sm:pt-20 sm:pb-5 lg:h-dvh lg:px-14 lg:pt-[5.5rem] lg:pb-6"
+      className="pointer-events-none relative z-20 mx-auto flex min-h-dvh w-full max-w-[1640px] flex-col justify-between px-4 pt-[4.5rem] pb-4 sm:px-10 sm:pt-20 sm:pb-5 lg:h-dvh lg:px-14 lg:pt-[5.5rem] lg:pb-6"
     >
       {/* Subtle bottom obsidian gradient scrim on mobile/tablet without obscuring centered dragon face */}
       <div
@@ -56,7 +56,7 @@ export function HeroSection({ hoverLabelRef }: HeroSectionProps) {
               initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1, ease: CINEMATIC_EASE }}
-              className="font-tech inline-flex items-center gap-2.5 border border-[#B66AFF]/60 bg-[#170A2B]/90 px-4 py-1.5 text-[11px] font-semibold tracking-[0.11em] uppercase text-[#F5F2FF] shadow-[0_0_24px_rgba(120,0,255,0.34),inset_0_1px_0_rgba(214,181,255,0.22)] backdrop-blur-md sm:text-xs"
+              className="font-tech inline-flex max-w-full items-center gap-2 border border-[#B66AFF]/60 bg-[#170A2B]/90 px-3 py-1.5 text-[10px] font-semibold tracking-[0.07em] uppercase text-[#F5F2FF] shadow-[0_0_24px_rgba(120,0,255,0.34),inset_0_1px_0_rgba(214,181,255,0.22)] backdrop-blur-md sm:gap-2.5 sm:px-4 sm:text-xs sm:tracking-[0.11em]"
             >
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#B66AFF] opacity-75 motion-reduce:hidden" />
@@ -187,7 +187,7 @@ export function HeroSection({ hoverLabelRef }: HeroSectionProps) {
           </div>
 
           {/* CENTER ZONE — Interactive 3D Dragon Viewport Corridor (~38%) */}
-          <div className="min-h-[220px] sm:min-h-[300px] lg:min-h-0" aria-hidden="true" />
+          <div className="min-h-[200px] sm:min-h-[290px] lg:min-h-0" aria-hidden="true" />
 
           {/* RIGHT ZONE — CORE FOCUS PILLARS (~24%) */}
           <TechnicalLabels hoverLabelRef={hoverLabelRef} />
@@ -232,11 +232,11 @@ export function HeroSection({ hoverLabelRef }: HeroSectionProps) {
               ))}
             </div>
 
-            <div className="pointer-events-auto flex flex-wrap items-center gap-3 pt-1" data-ui-interactive="true">
+            <div className="pointer-events-auto flex flex-wrap items-center gap-2.5 pt-1 sm:gap-3" data-ui-interactive="true">
               <button
                 type="button"
                 onClick={() => scrollToSection('projects')}
-                className="font-tech inline-flex h-11 items-center justify-center gap-2 border border-[#7800FF] bg-[#7800FF] px-5 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] transition-all hover:border-[#B66AFF] hover:shadow-[0_0_20px_rgba(120,0,255,0.35)]"
+                className="font-tech inline-flex h-11 items-center justify-center gap-2 border border-[#7800FF] bg-[#7800FF] px-4 text-xs font-semibold tracking-[0.11em] uppercase text-[#F5F2FF] transition-all hover:border-[#B66AFF] hover:shadow-[0_0_20px_rgba(120,0,255,0.35)] sm:px-5 sm:tracking-[0.12em]"
               >
                 <span>Explore My Work</span>
                 <ArrowDownRight className="h-4 w-4 text-[#D6B5FF]" aria-hidden="true" />
@@ -247,7 +247,7 @@ export function HeroSection({ hoverLabelRef }: HeroSectionProps) {
                   href={PORTFOLIO_PROFILE.resumeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="holo-reticle font-tech inline-flex h-11 items-center justify-center gap-2 border border-[#B66AFF]/45 bg-[#160A28]/85 px-5 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] backdrop-blur-md transition-all hover:border-[#D6B5FF] hover:text-[#D6B5FF]"
+                  className="holo-reticle font-tech inline-flex h-11 items-center justify-center gap-2 border border-[#B66AFF]/45 bg-[#160A28]/85 px-4 text-xs font-semibold tracking-[0.11em] uppercase text-[#F5F2FF] backdrop-blur-md transition-all hover:border-[#D6B5FF] hover:text-[#D6B5FF] sm:px-5 sm:tracking-[0.12em]"
                 >
                   <FileText className="h-3.5 w-3.5 text-[#D6B5FF]" aria-hidden="true" />
                   <span>View Resume</span>
@@ -257,7 +257,7 @@ export function HeroSection({ hoverLabelRef }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={() => scrollToSection('contact')}
-                className="holo-reticle font-tech inline-flex h-11 items-center justify-center bg-[#10091B]/80 px-5 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2FF] backdrop-blur-md transition-all hover:bg-[#10091B] hover:text-[#D6B5FF]"
+                className="holo-reticle font-tech inline-flex h-11 items-center justify-center bg-[#10091B]/80 px-4 text-xs font-semibold tracking-[0.11em] uppercase text-[#F5F2FF] backdrop-blur-md transition-all hover:bg-[#10091B] hover:text-[#D6B5FF] sm:px-5 sm:tracking-[0.12em]"
               >
                 Let&apos;s Connect
               </button>

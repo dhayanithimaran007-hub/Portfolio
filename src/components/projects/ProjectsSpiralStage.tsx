@@ -158,8 +158,9 @@ export function ProjectsSpiralStage({
 
     let renderer: THREE.WebGLRenderer
     try {
+      const mobileGpu = typeof window !== 'undefined' && window.innerWidth < 640
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !mobileGpu,
         alpha: false,
         powerPreference: 'high-performance',
       })
@@ -169,9 +170,11 @@ export function ProjectsSpiralStage({
     }
 
     const stageColor = new THREE.Color('#050505')
-    const qualityMaxDpr = getDragonQualityProfile().maxDpr
+    const liveQuality = getDragonQualityProfile()
+    let activeDprCap = liveQuality.maxDpr
+    let activeDeviceClass = liveQuality.deviceClass
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, qualityMaxDpr))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, activeDprCap))
     renderer.setClearColor(stageColor, 1)
     renderer.domElement.style.display = 'block'
     renderer.domElement.style.width = '100%'
@@ -205,6 +208,7 @@ export function ProjectsSpiralStage({
       uDisp: { value: 0 },
       uTravel: { value: 0 },
       uOpen: { value: 0 },
+      uEffectLevel: { value: activeDeviceClass === 'mobile' ? 0.45 : 1.0 },
     }
     const bgMat = new THREE.ShaderMaterial({
       vertexShader: spiralBgVertexShader,
@@ -217,15 +221,22 @@ export function ProjectsSpiralStage({
     bgTri.frustumCulled = false
     bgScene.add(bgTri)
 
-    // Shared curved card geometry cloned cleanly per mesh so independent curvature works fast
-    const baseTemplateGeom = new THREE.PlaneGeometry(2.5, 1.5625, 40, 1)
+    // Adaptive curved geometry subdivision saves 35-50% vertex bending cost on mobile/tablet GPUs
+    const curveSegX =
+      activeDeviceClass === 'mobile' ? 18 : activeDeviceClass === 'tablet' ? 24 : 36
+    const baseTemplateGeom = new THREE.PlaneGeometry(2.5, 1.5625, curveSegX, 1)
     const maxAnisotropy = renderer.capabilities.getMaxAnisotropy()
     const maxTextureSize = renderer.capabilities.maxTextureSize
     const coreWorld = new THREE.Vector3(1.6, -0.45, -20)
 
     const cards: SpiralCardRuntime[] = SPIRAL_SLOT_SPECS.map((spec) => {
       const geom = baseTemplateGeom.clone()
-      const managedTex = createProjectCardTexture(spec, maxAnisotropy, maxTextureSize)
+      const managedTex = createProjectCardTexture(
+        spec,
+        maxAnisotropy,
+        maxTextureSize,
+        activeDeviceClass
+      )
       const col = new THREE.Color(spec.meta.accentHex)
       const mat = new THREE.ShaderMaterial({
         vertexShader: spiralCardVertexShader,
@@ -242,6 +253,7 @@ export function ProjectsSpiralStage({
           uFog: { value: 0 },
           uHover: { value: 0 },
           uGlint: { value: -1 },
+          uEffectLevel: { value: activeDeviceClass === 'mobile' ? 0.45 : 1.0 },
         },
       })
       const mesh = new THREE.Mesh(geom, mat)
@@ -284,7 +296,10 @@ export function ProjectsSpiralStage({
       camera.fov = aspect < 0.85 ? 64 : 50
       camera.aspect = aspect
       camera.updateProjectionMatrix()
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, qualityMaxDpr))
+      const nextProfile = getDragonQualityProfile({ width: viewW, height: viewH })
+      activeDeviceClass = nextProfile.deviceClass
+      activeDprCap = nextProfile.maxDpr
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, activeDprCap))
       renderer.setSize(viewW, viewH, false)
       const dpr = renderer.getPixelRatio()
       bgUniforms.uRes.value.set(viewW * dpr, viewH * dpr)
@@ -336,7 +351,89 @@ export function ProjectsSpiralStage({
     let prevDragY = 0
     let currentHoveredSlot: number | null = null
 
+    // Staged Progressive Hydration Queue:
+    // Stage 2 loads ONLY the immediately visible project first; Stage 4/5 stagger neighbors & turn-1/2 slots
+    let hydrateTimer = 0
+    let disposedStage = false
+    const triggerCardHydrate = (slotIdx: number) => {
+      const card = cards[slotIdx]
+      if (!card || card.managedTex.isHydrated()) return
+      void card.managedTex.hydrate(() => {
+        if (!disposedStage && card.glint < 0) {
+          card.glint = -0.35
+        }
+      })
+    }
+
+    const queueOrderForCenter = (centerProjIdx: number): number[] => {
+      const count = SPIRAL_PROJECTS.length
+      const c = ((centerProjIdx % count) + count) % count
+      const next = (c + 1) % count
+      const prev = (c - 1 + count) % count
+      const far = (c + 2) % count
+      return [
+        c,
+        next,
+        prev,
+        far,
+        c + count,
+        next + count,
+        prev + count,
+        far + count,
+        c + count * 2,
+        next + count * 2,
+        prev + count * 2,
+        far + count * 2,
+      ]
+    }
+
+    let hydrationQueue: number[] = queueOrderForCenter(
+      Math.round(scrollProgressRef.current ?? 0)
+    )
+    const pumpNextHydration = () => {
+      hydrateTimer = 0
+      if (disposedStage) return
+      if (!isVisible || isPageHidden) {
+        hydrateTimer = window.setTimeout(pumpNextHydration, 260)
+        return
+      }
+      while (hydrationQueue.length > 0) {
+        const nextSlot = hydrationQueue.shift()!
+        const c = cards[nextSlot]
+        if (c && !c.managedTex.isHydrated()) {
+          void c.managedTex.hydrate(() => {
+            if (!disposedStage) {
+              if (c.glint < 0) c.glint = -0.35
+              hydrateTimer = window.setTimeout(pumpNextHydration, 90)
+            }
+          })
+          return
+        }
+      }
+    }
+
+    // Hydrate currently visible primary card immediately, then stagger neighbors
+    const firstSlot = hydrationQueue.shift() ?? 0
+    triggerCardHydrate(firstSlot)
+    hydrateTimer = window.setTimeout(pumpNextHydration, 110)
+
+    const prioritizeProjectSlots = (projectIdx: number) => {
+      const c = ((projectIdx % SPIRAL_PROJECTS.length) + SPIRAL_PROJECTS.length) % SPIRAL_PROJECTS.length
+      const next = (c + 1) % SPIRAL_PROJECTS.length
+      triggerCardHydrate(c)
+      triggerCardHydrate(next)
+      const freshOrder = queueOrderForCenter(c).filter((s) => !cards[s]?.managedTex.isHydrated())
+      if (freshOrder.length > 0) {
+        hydrationQueue = freshOrder
+        if (!hydrateTimer) {
+          hydrateTimer = window.setTimeout(pumpNextHydration, 75)
+        }
+      }
+    }
+
+    let pointerMovedSincePick = false
     const onPointerMove = (e: PointerEvent) => {
+      pointerMovedSincePick = true
       isTouchPtr = e.pointerType === 'touch'
       if (containerBoundsDirty) {
         const r = container.getBoundingClientRect()
@@ -374,9 +471,31 @@ export function ProjectsSpiralStage({
       }
     }
 
+    let touchStartX = 0
+    let touchStartY = 0
+    let touchStartTime = 0
+    const tapNdcTmp = new THREE.Vector2()
+
+    const selectCardAtClientPoint = (clientX: number, clientY: number) => {
+      const rect = container.getBoundingClientRect()
+      const nx = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1
+      const ny = -(((clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1)
+      tapNdcTmp.set(nx, ny)
+      raycaster.setFromCamera(tapNdcTmp, camera)
+      const pickables = cards.filter((c) => c.alpha > 0.35).map((c) => c.mesh)
+      const hits = raycaster.intersectObjects(pickables, false)
+      if (hits.length > 0) {
+        const hitSlot = hits[0].object.userData.slotIndex as number
+        callbacksRef.current.onSelectSlot(hitSlot)
+      }
+    }
+
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType === 'touch') {
         isTouchPtr = true
+        touchStartX = e.clientX
+        touchStartY = e.clientY
+        touchStartTime = performance.now()
         return
       }
       isTouchPtr = false
@@ -389,23 +508,22 @@ export function ProjectsSpiralStage({
     }
 
     const onPointerUp = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return
+      if (e.pointerType === 'touch') {
+        const moveDist = Math.hypot(e.clientX - touchStartX, e.clientY - touchStartY)
+        const elapsedMs = performance.now() - touchStartTime
+        if (moveDist > 12 || elapsedMs > 450 || isModalOpenRef.current || isIndexOpenRef.current) {
+          return
+        }
+        selectCardAtClientPoint(e.clientX, e.clientY)
+        return
+      }
       const wasDrag = didDrag
       dragActive = false
       didDrag = false
       delete container.dataset.dragging
       if (wasDrag || isModalOpenRef.current || isIndexOpenRef.current) return
 
-      const rect = container.getBoundingClientRect()
-      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1
-      const ny = -(((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1)
-      raycaster.setFromCamera(new THREE.Vector2(nx, ny), camera)
-      const pickables = cards.filter((c) => c.alpha > 0.35).map((c) => c.mesh)
-      const hits = raycaster.intersectObjects(pickables, false)
-      if (hits.length > 0) {
-        const hitSlot = hits[0].object.userData.slotIndex as number
-        callbacksRef.current.onSelectSlot(hitSlot)
-      }
+      selectCardAtClientPoint(e.clientX, e.clientY)
     }
 
     const onPointerLeave = () => {
@@ -458,16 +576,52 @@ export function ProjectsSpiralStage({
 
     let lastTime = performance.now()
     let rafId = 0
+    let lastNotifiedDisp = -999
+    let spiralFpsSec = 0
+    let spiralFpsFrames = 0
+    let spiralEffectLevel = activeDeviceClass === 'mobile' ? 0.45 : 1.0
+    let spiralHoldUntilMs = 0
+    let dprScaledDown = false
 
     const tick = (now: number) => {
       if (!isVisible || isPageHidden) {
         rafId = 0
+        spiralFpsSec = 0
+        spiralFpsFrames = 0
         return
       }
 
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
+      const rawDt = (now - lastTime) / 1000
       lastTime = now
+      const dt = Math.min(0.05, Math.max(0.001, rawDt))
       const reduced = reducedRef.current
+
+      // Lightweight adaptive FPS monitor for Spiral effects & DPR headroom
+      if (rawDt > 0 && rawDt < 0.25) {
+        spiralFpsSec += rawDt
+        spiralFpsFrames += 1
+        if (spiralFpsSec >= 0.85) {
+          const measuredFps = spiralFpsFrames / spiralFpsSec
+          spiralFpsSec = 0
+          spiralFpsFrames = 0
+          if (measuredFps < 48) {
+            spiralHoldUntilMs = now + 3600
+            spiralEffectLevel = Math.max(0.35, spiralEffectLevel - 0.35)
+            if (!dprScaledDown) {
+              dprScaledDown = true
+              const steppedDpr = Math.max(1.0, activeDprCap * 0.8)
+              renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, steppedDpr))
+              const dprNow = renderer.getPixelRatio()
+              bgUniforms.uRes.value.set(viewW * dprNow, viewH * dprNow)
+            }
+          } else if (measuredFps >= 57.5 && now > spiralHoldUntilMs) {
+            const targetFx = activeDeviceClass === 'mobile' ? 0.55 : 1.0
+            if (spiralEffectLevel < targetFx) {
+              spiralEffectLevel = Math.min(targetFx, spiralEffectLevel + 0.15)
+            }
+          }
+        }
+      }
 
       const targetDisp = scrollProgressRef.current ?? 0
       const easeRate = reduced ? 40 : 6
@@ -503,9 +657,13 @@ export function ProjectsSpiralStage({
       )
       if (activeIdx !== lastActiveIdx) {
         lastActiveIdx = activeIdx
+        prioritizeProjectSlots(activeIdx)
         callbacksRef.current.onActiveProjectChange(activeIdx)
       }
-      callbacksRef.current.onProgressTick(disp)
+      if (Math.abs(disp - lastNotifiedDisp) > 0.0006) {
+        lastNotifiedDisp = disp
+        callbacksRef.current.onProgressTick(disp)
+      }
 
       const accentSrcIdx = openProjectRef.current ?? activeIdx
       accentTarget.set(SPIRAL_PROJECTS[accentSrcIdx].accentHex)
@@ -536,10 +694,23 @@ export function ProjectsSpiralStage({
       bgUniforms.uDisp.value = disp
       bgUniforms.uTravel.value = travel
       bgUniforms.uOpen.value = openAmount
+      bgUniforms.uEffectLevel.value = spiralEffectLevel
 
-      // Raycast hovered card on desktop non-touch pointers
-      let rayHitSlot: number | null = null
-      if (!isTouchPtr && pointerInside && !isModalOpenRef.current && !isIndexOpenRef.current && !dragActive) {
+      // Skip redundant raycasting when pointer & spiral scroll are completely stationary
+      let rayHitSlot: number | null = currentHoveredSlot
+      const shouldRaycast =
+        !isTouchPtr &&
+        pointerInside &&
+        !isModalOpenRef.current &&
+        !isIndexOpenRef.current &&
+        !dragActive &&
+        (pointerMovedSincePick || Math.abs(velocity) > 0.018 || warp > 0.015)
+
+      if (!pointerInside || isTouchPtr || isModalOpenRef.current || isIndexOpenRef.current || dragActive) {
+        rayHitSlot = null
+      } else if (shouldRaycast) {
+        pointerMovedSincePick = false
+        rayHitSlot = null
         raycaster.setFromCamera(ndcPointer, camera)
         pickables.length = 0
         for (let i = 0; i < cards.length; i++) {
@@ -563,19 +734,26 @@ export function ProjectsSpiralStage({
         callbacksRef.current.onHoverProjectChange(null)
       }
 
-      // Compute showcase flight target rectangle when modal is open
+      // Compute showcase flight target rectangle when modal is open (uses cached container bounds)
       let hasSlotTarget = false
       let slotScale = 1
       if (slotRef.current && (isModalOpenRef.current || openAmount > 0.005)) {
+        if (containerBoundsDirty) {
+          const r = container.getBoundingClientRect()
+          cachedContainerBounds.left = r.left
+          cachedContainerBounds.top = r.top
+          cachedContainerBounds.width = Math.max(1, r.width)
+          cachedContainerBounds.height = Math.max(1, r.height)
+          containerBoundsDirty = false
+        }
         const sRect = slotRef.current.getBoundingClientRect()
-        const cRect = container.getBoundingClientRect()
         if (sRect.width > 10 && sRect.height > 10) {
           hasSlotTarget = true
           const F = Math.max(40, Math.min(sRect.width, sRect.height * 1.6))
           const fovRad = THREE.MathUtils.degToRad(camera.fov)
           const D = (2.5 * viewH) / (2 * F * Math.tan(fovRad * 0.5))
-          const cx = sRect.left - cRect.left + sRect.width * 0.5
-          const cy = sRect.top - cRect.top + sRect.height * 0.5
+          const cx = sRect.left - cachedContainerBounds.left + sRect.width * 0.5
+          const cy = sRect.top - cachedContainerBounds.top + sRect.height * 0.5
           const ndcX = (cx / viewW) * 2 - 1
           const ndcY = -(cy / viewH) * 2 + 1
           const halfH = D * Math.tan(fovRad * 0.5)
@@ -594,6 +772,9 @@ export function ProjectsSpiralStage({
       }
 
       const activeOpenSlot = openSlotRef.current
+      if (activeOpenSlot !== null) {
+        triggerCardHydrate(activeOpenSlot)
+      }
       const cardCount = cards.length
 
       for (let k = 0; k < cardCount; k++) {
@@ -699,6 +880,7 @@ export function ProjectsSpiralStage({
         c.material.uniforms.uFog.value = fog
         c.material.uniforms.uHover.value = c.hover
         c.material.uniforms.uGlint.value = c.glint
+        c.material.uniforms.uEffectLevel.value = spiralEffectLevel
         c.material.uniforms.uCoreWorld.value.copy(coreWorld)
       }
 
@@ -713,6 +895,8 @@ export function ProjectsSpiralStage({
     rafId = requestAnimationFrame(tick)
 
     return () => {
+      disposedStage = true
+      if (hydrateTimer) window.clearTimeout(hydrateTimer)
       if (rafId) cancelAnimationFrame(rafId)
       resizeObs.disconnect()
       interObs.disconnect()

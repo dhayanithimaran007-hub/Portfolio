@@ -842,6 +842,65 @@ function buildDragonNeckAndWingsMesh(acc: MeshAccumulator): void {
   }
 }
 
+/**
+ * Deterministically permutes particle attributes in place so any prefix slice
+ * drawn via BufferGeometry.setDrawRange(0, k) preserves uniform density across
+ * the entire dragon anatomy without recreating buffers or causing regional gaps.
+ */
+function shuffleSampledParticles(
+  count: number,
+  positions: Float32Array,
+  sampleNormals: Float32Array,
+  seeds: Float32Array,
+  details: Float32Array,
+  scaleInfos: Float32Array
+) {
+  let state = 0x9e3779b9
+  const nextRand = () => {
+    state = (state + 0x6d2b79f5) | 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+
+  for (let i = count - 1; i > 0; i--) {
+    const j = Math.floor(nextRand() * (i + 1))
+    if (i === j) continue
+
+    const i3 = i * 3
+    const j3 = j * 3
+    for (let k = 0; k < 3; k++) {
+      const tp = positions[i3 + k]
+      positions[i3 + k] = positions[j3 + k]
+      positions[j3 + k] = tp
+
+      const tn = sampleNormals[i3 + k]
+      sampleNormals[i3 + k] = sampleNormals[j3 + k]
+      sampleNormals[j3 + k] = tn
+    }
+
+    const ts = seeds[i]
+    seeds[i] = seeds[j]
+    seeds[j] = ts
+
+    const i4 = i * 4
+    const j4 = j * 4
+    for (let k = 0; k < 4; k++) {
+      const td = details[i4 + k]
+      details[i4 + k] = details[j4 + k]
+      details[j4 + k] = td
+    }
+
+    const i2 = i * 2
+    const j2 = j * 2
+    for (let k = 0; k < 2; k++) {
+      const tsi = scaleInfos[i2 + k]
+      scaleInfos[i2 + k] = scaleInfos[j2 + k]
+      scaleInfos[j2 + k] = tsi
+    }
+  }
+}
+
 function sampleAccumulatorToParticles(
   acc: MeshAccumulator,
   count: number,
@@ -1010,6 +1069,8 @@ function sampleAccumulatorToParticles(
     scaleInfos[i2] = scalePhase
     scaleInfos[i2 + 1] = edgeMask
   }
+
+  shuffleSampledParticles(count, positions, sampleNormals, seeds, details, scaleInfos)
 
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))

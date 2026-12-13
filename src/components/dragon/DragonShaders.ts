@@ -8,6 +8,7 @@ export const dragonVertexShader = /* glsl */ `
   uniform float uAssemble;
   uniform float uReducedMotion;
   uniform float uPixelRatio;
+  uniform float uPointScale;
   uniform vec3 uPointerLocal;
   uniform vec3 uPointerTrailLocal;
   uniform vec3 uPointerVelLocal;
@@ -157,6 +158,7 @@ export const dragonVertexShader = /* glsl */ `
     gl_Position = projectionMatrix * mvPosition;
 
     float baseSize = mix(1.48, 2.74, clamp(ridge * 0.54 + partGlow * 0.28 + scaleEdge * 0.26, 0.0, 1.0));
+    baseSize *= max(0.85, uPointScale);
     baseSize += cursorInfluence * 0.35 + burstGlow * 0.55;
     float perspectiveSize = baseSize * (6.2 / max(1.5, -mvPosition.z)) * uPixelRatio;
     gl_PointSize = clamp(perspectiveSize * step(0.08, vAlpha), 0.0, 8.8);

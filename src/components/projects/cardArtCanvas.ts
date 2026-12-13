@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import type { DeviceClassification } from '../dragon/deviceQuality'
+import { getCachedProjectImageSync, loadCachedProjectImage } from './projectImageCache'
 import type { SpiralSlotSpec } from './spiralConfig'
 
 const CARD_W = 1024
@@ -16,6 +18,21 @@ const ALT_FOCUS_BY_ID: Record<string, { focusX: number; focusY: number; zoom: nu
   hackmatex: { focusX: 0.80, focusY: 0.56, zoom: 1.10 },
   'smart-campus': { focusX: 0.55, focusY: 0.22, zoom: 1.12 },
   'dragon-lore': { focusX: 0.14, focusY: 0.45, zoom: 1.08 },
+}
+
+let sharedFontsReadyPromise: Promise<void> | null = null
+
+function getFontsReadyPromise(): Promise<void> {
+  if (sharedFontsReadyPromise) return sharedFontsReadyPromise
+  if (typeof document === 'undefined' || !document.fonts) {
+    sharedFontsReadyPromise = Promise.resolve()
+    return sharedFontsReadyPromise
+  }
+  sharedFontsReadyPromise = Promise.allSettled([
+    document.fonts.load('800 30px "Anybody"'),
+    document.fonts.ready,
+  ]).then(() => undefined)
+  return sharedFontsReadyPromise
 }
 
 function drawRoundedRectPath(
@@ -79,11 +96,56 @@ function drawFocusedImage(
   ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh)
 }
 
+function drawCardPlaceholderInterior(
+  ctx: CanvasRenderingContext2D,
+  spec: SpiralSlotSpec,
+  frameX: number,
+  frameY: number,
+  frameW: number,
+  frameH: number,
+  failed: boolean
+) {
+  const cx = frameX + frameW * 0.5
+  const cy = frameY + frameH * 0.5
+
+  const glow = ctx.createRadialGradient(cx, cy, 12, cx, cy, frameW * 0.45)
+  glow.addColorStop(0, 'rgba(120, 0, 255, 0.16)')
+  glow.addColorStop(0.55, 'rgba(16, 9, 27, 0.18)')
+  glow.addColorStop(1, 'rgba(5, 5, 5, 0)')
+  ctx.fillStyle = glow
+  ctx.fillRect(frameX, frameY, frameW, frameH)
+
+  // Subtle architectural grid lines while preview streams in
+  ctx.strokeStyle = 'rgba(48, 32, 68, 0.34)'
+  ctx.lineWidth = 1
+  for (let gx = frameX + 98; gx < frameX + frameW - 40; gx += 98) {
+    ctx.beginPath()
+    ctx.moveTo(gx, frameY + 24)
+    ctx.lineTo(gx, frameY + frameH - 24)
+    ctx.stroke()
+  }
+
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = '#D6B5FF'
+  ctx.font = 'condensed 700 18px "Anybody", system-ui, sans-serif'
+  ctx.fillText(
+    failed ? 'PREVIEW IMAGE UNAVAILABLE · VIEW CASE DETAILS' : 'LOADING SYSTEM PREVIEW...',
+    cx,
+    cy - 10
+  )
+
+  ctx.fillStyle = '#9993A8'
+  ctx.font = 'condensed 500 14px "Anybody", system-ui, sans-serif'
+  ctx.fillText(spec.meta.metaLine.toUpperCase(), cx, cy + 20)
+}
+
 function paintCardArt(
   ctx: CanvasRenderingContext2D,
   spec: SpiralSlotSpec,
   img: HTMLImageElement | null,
-  texScale = 1
+  texScale: number,
+  failed: boolean
 ) {
   const { meta, variant, projectIndex, slotIndex } = spec
   const bg = meta.cardBg
@@ -126,11 +188,10 @@ function paintCardArt(
   ctx.lineWidth = 2
   ctx.strokeRect(10, 10, CARD_W - 20, CARD_H - 20)
 
-  // Compact frosted top telemetry bar cleanly framing full-width 16:9 screenshot below
+  // Compact frosted top telemetry bar framing screenshot viewport below
   ctx.fillStyle = 'rgba(11, 11, 18, 0.72)'
   ctx.fillRect(22, 18, CARD_W - 44, 58)
 
-  // Glowing index beacon dot + Bold condensed project title
   ctx.beginPath()
   ctx.arc(46, 47, 6, 0, Math.PI * 2)
   ctx.fillStyle = dot
@@ -142,7 +203,6 @@ function paintCardArt(
   ctx.textAlign = 'left'
   ctx.fillText(titleLabel, 64, 48)
 
-  // Right-side stack & category pill
   ctx.fillStyle = '#D6B5FF'
   ctx.font = 'condensed 600 15px "Anybody", system-ui, sans-serif'
   ctx.textAlign = 'right'
@@ -152,7 +212,6 @@ function paintCardArt(
   ctx.font = 'condensed 500 13px "Anybody", system-ui, sans-serif'
   ctx.fillText(meta.stackSummary.toUpperCase(), CARD_W - 38, 60)
 
-  // Thin purple glowing hairline separating header from screenshot
   const beamGrad = ctx.createLinearGradient(22, 0, CARD_W - 22, 0)
   beamGrad.addColorStop(0, accent)
   beamGrad.addColorStop(0.55, dot)
@@ -160,7 +219,6 @@ function paintCardArt(
   ctx.fillStyle = beamGrad
   ctx.fillRect(22, 76, CARD_W - 44, 1.5)
 
-  // Main 16:9 screenshot viewport (aspect 980 / 536 = 1.828 matching 16:9 UI screenshots)
   const frameX = 22
   const frameY = 86
   const frameW = CARD_W - 44
@@ -190,9 +248,10 @@ function paintCardArt(
     } else {
       drawContainImage(ctx, img, frameX, frameY, frameW, frameH)
     }
+  } else {
+    drawCardPlaceholderInterior(ctx, spec, frameX, frameY, frameW, frameH, failed)
   }
 
-  // Subtle dark depth glaze ONLY on deep Turn-2 horizon cards (turn === 2) + subtle bottom glass reflection
   const bottomGlassGrad = ctx.createLinearGradient(0, CARD_H - 96, 0, CARD_H - 22)
   bottomGlassGrad.addColorStop(0, 'rgba(5, 5, 5, 0)')
   bottomGlassGrad.addColorStop(1, turn === 2 ? 'rgba(5, 5, 12, 0.52)' : 'rgba(5, 5, 12, 0.24)')
@@ -200,13 +259,11 @@ function paintCardArt(
   ctx.fillRect(frameX, frameY, frameW, frameH)
   ctx.restore()
 
-  // Crisp inner purple border framing the screenshot glass
   ctx.strokeStyle = 'rgba(182, 106, 255, 0.52)'
   ctx.lineWidth = 1.75
   drawRoundedRectPath(ctx, frameX, frameY, frameW, frameH, 16)
   ctx.stroke()
 
-  // Bottom-right subtle glass badge
   ctx.save()
   ctx.font = 'condensed 700 13px "Anybody", system-ui, sans-serif'
   const chipText = `${meta.year.toUpperCase()}  ·  CLICK TO INSPECT`
@@ -228,63 +285,118 @@ function paintCardArt(
 
 export interface ManagedCardTexture {
   texture: THREE.CanvasTexture
+  isHydrated: () => boolean
+  hydrate: (onComplete?: () => void) => Promise<void>
   dispose: () => void
+}
+
+/**
+ * Computes optimal canvas resolution multiplier per device tier & spiral turn depth
+ * so front cards stay crisp while deep fog/mobile slots cut VRAM ~68–85%.
+ */
+function resolveSlotTexScale(
+  variant: SpiralSlotSpec['variant'],
+  deviceClass: DeviceClassification,
+  maxTextureSize: number
+): number {
+  const isCompactDevice = deviceClass === 'mobile' || deviceClass === 'tablet'
+  if (isCompactDevice) {
+    if (variant === 'primary') return 1.0 // 1024x640
+    if (variant === 'secondary') return 0.75 // 768x480
+    return 0.5 // 512x320
+  }
+
+  if (variant === 'primary') {
+    return maxTextureSize >= 4096 ? 1.5 : 1.0 // 1536x960 crisp primary
+  }
+  if (variant === 'secondary') {
+    return 1.0 // 1024x640
+  }
+  return 0.75 // 768x480 deep fog horizon
 }
 
 export function createProjectCardTexture(
   spec: SpiralSlotSpec,
   maxAnisotropy: number,
-  maxTextureSize = 4096
+  maxTextureSize = 4096,
+  deviceClass: DeviceClassification = 'desktop'
 ): ManagedCardTexture {
-  // Supersample canvas to 2048x1280 on GPUs supporting >=4096px textures so UI text & borders remain crisp
-  const texScale = maxTextureSize >= 4096 ? 2 : 1
+  const texScale = resolveSlotTexScale(spec.variant, deviceClass, maxTextureSize)
   const canvas = document.createElement('canvas')
-  canvas.width = CARD_W * texScale
-  canvas.height = CARD_H * texScale
+  canvas.width = Math.round(CARD_W * texScale)
+  canvas.height = Math.round(CARD_H * texScale)
   const ctx = canvas.getContext('2d')
 
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.LinearSRGBColorSpace
   texture.minFilter = THREE.LinearMipmapLinearFilter
   texture.magFilter = THREE.LinearFilter
-  texture.anisotropy = Math.min(16, maxAnisotropy)
+  texture.anisotropy =
+    spec.variant === 'primary'
+      ? Math.min(deviceClass === 'mobile' ? 4 : 12, maxAnisotropy)
+      : Math.min(4, maxAnisotropy)
   texture.generateMipmaps = true
 
+  // Use lightweight 640w WebP on mobile/tablet OR distant turn-2 slots; full 1024w WebP on desktop/primary
+  const useCompactImage =
+    deviceClass === 'mobile' ||
+    (deviceClass === 'tablet' && spec.variant !== 'primary') ||
+    spec.variant === 'tertiary'
+  const preferredSrc = useCompactImage ? spec.compactImageSrc : spec.imageSrc
+
   let disposed = false
-  let loadedImg: HTMLImageElement | null = null
+  let loadedImg: HTMLImageElement | null = getCachedProjectImageSync(preferredSrc)
+  let failed = false
+  let hydratePromise: Promise<void> | null = null
 
   const repaint = () => {
     if (disposed || !ctx) return
-    paintCardArt(ctx, spec, loadedImg, texScale)
+    paintCardArt(ctx, spec, loadedImg, texScale, failed)
     texture.needsUpdate = true
   }
 
+  // Paint immediately if image already decoded in cache; otherwise draw lightweight glass placeholder
   repaint()
 
-  const img = new Image()
-  img.crossOrigin = 'anonymous'
-  img.onload = () => {
-    if (disposed) return
-    loadedImg = img
-    repaint()
-  }
-  img.src = spec.imageSrc
+  const hydrate = (onComplete?: () => void): Promise<void> => {
+    if (disposed) return Promise.resolve()
+    if (loadedImg) {
+      onComplete?.()
+      return Promise.resolve()
+    }
+    if (hydratePromise) return hydratePromise
 
-  if (typeof document !== 'undefined' && document.fonts) {
-    Promise.allSettled([
-      document.fonts.load('800 64px "Anybody"'),
-      document.fonts.load('700 30px "Anybody"'),
-      document.fonts.ready,
-    ]).then(() => {
+    hydratePromise = Promise.all([
+      loadCachedProjectImage(preferredSrc),
+      getFontsReadyPromise(),
+    ]).then(([decodedImg]) => {
+      if (disposed) return
+      if (decodedImg) {
+        loadedImg = decodedImg
+        failed = false
+      } else {
+        failed = true
+      }
       repaint()
+      onComplete?.()
+    })
+
+    return hydratePromise
+  }
+
+  // Re-paint crisp webfont labels only once for already-hydrated or primary cards
+  if (spec.variant === 'primary') {
+    void getFontsReadyPromise().then(() => {
+      if (!disposed) repaint()
     })
   }
 
   return {
     texture,
+    isHydrated: () => loadedImg !== null || failed,
+    hydrate,
     dispose: () => {
       disposed = true
-      img.onload = null
       texture.dispose()
     },
   }

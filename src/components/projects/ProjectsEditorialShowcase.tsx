@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { HoloSurface } from '../common/HoloSurface'
 import { CINEMATIC_EASE } from '../motion/constants'
 import { Magnet } from '../motion/Magnet'
+import { preloadProjectImage } from './projectImageCache'
 import { SPIRAL_PROJECTS, type SpiralProjectMeta } from './spiralConfig'
 
 interface ProjectsEditorialShowcaseProps {
@@ -87,15 +88,21 @@ function ProjectActions({ meta, projectIndex, onOpenProject, onJumpToHero }: Pro
 
 interface ProjectPreviewFrameProps {
   imageSrc: string
+  compactImageSrc?: string
+  width?: number
+  height?: number
   alt: string
   tagLabel: string
   onExpand: () => void
   className?: string
 }
 
-/** Consistent 16:9 rounded holographic image container with zoom, purple border glow & lightbox trigger. */
+/** Consistent rounded holographic image container with WebP srcset, purple border glow & lightbox trigger. */
 function ProjectPreviewFrame({
   imageSrc,
+  compactImageSrc,
+  width,
+  height,
   alt,
   tagLabel,
   onExpand,
@@ -122,6 +129,10 @@ function ProjectPreviewFrame({
         <div className="relative aspect-[19/10] w-full overflow-hidden rounded-xl border border-[#302044] bg-[#050505] transition-all duration-300 group-hover:border-[#B66AFF] group-hover:shadow-[0_0_32px_rgba(120,0,255,0.42)]">
           <img
             src={imageSrc}
+            srcSet={compactImageSrc ? `${compactImageSrc} 640w, ${imageSrc} 1024w` : undefined}
+            sizes="(max-width: 768px) 92vw, 680px"
+            width={width}
+            height={height}
             alt={alt}
             loading="lazy"
             decoding="async"
@@ -154,6 +165,9 @@ export function ProjectsEditorialShowcase({
 
   useEffect(() => {
     if (!lightboxState) return
+    const nextIdx = (lightboxState.index + 1) % SPIRAL_PROJECTS.length
+    preloadProjectImage(SPIRAL_PROJECTS[nextIdx].project.primaryImage)
+
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKeyDown = (e: KeyboardEvent) => {
@@ -266,6 +280,9 @@ export function ProjectsEditorialShowcase({
 
             <ProjectPreviewFrame
               imageSrc={sentinel.project.primaryImage}
+              compactImageSrc={sentinel.project.compactImage}
+              width={sentinel.project.imageWidth}
+              height={sentinel.project.imageHeight}
               alt={sentinel.project.primaryAlt}
               tagLabel="01 // MODELING & CONFUSION MATRIX EVALUATION"
               onExpand={() => setLightboxState({ index: 0, mode: 'primary' })}
@@ -310,6 +327,9 @@ export function ProjectsEditorialShowcase({
             <div data-ui-interactive="true">
               <ProjectPreviewFrame
                 imageSrc={smartCampus.project.primaryImage}
+                compactImageSrc={smartCampus.project.compactImage}
+                width={smartCampus.project.imageWidth}
+                height={smartCampus.project.imageHeight}
                 alt={smartCampus.project.primaryAlt}
                 tagLabel="03 // CAMPUSFIXIT OPERATIONS COMMAND CENTER"
                 onExpand={() => setLightboxState({ index: 2, mode: 'primary' })}
@@ -357,6 +377,9 @@ export function ProjectsEditorialShowcase({
             <div data-ui-interactive="true">
               <ProjectPreviewFrame
                 imageSrc={hackmate.project.primaryImage}
+                compactImageSrc={hackmate.project.compactImage}
+                width={hackmate.project.imageWidth}
+                height={hackmate.project.imageHeight}
                 alt={hackmate.project.primaryAlt}
                 tagLabel="02 // HACKATHON COLLABORATION // LIVE VERCEL"
                 onExpand={() => setLightboxState({ index: 1, mode: 'primary' })}
@@ -402,6 +425,9 @@ export function ProjectsEditorialShowcase({
           <div className="order-2 lg:order-1 lg:col-span-6" data-ui-interactive="true">
             <ProjectPreviewFrame
               imageSrc={dragonLore.project.primaryImage}
+              compactImageSrc={dragonLore.project.compactImage}
+              width={dragonLore.project.imageWidth}
+              height={dragonLore.project.imageHeight}
               alt={dragonLore.project.primaryAlt}
               tagLabel="04 // LIVE 3D WEBGL PARTICLE ARCHITECTURE"
               onExpand={() => setLightboxState({ index: 3, mode: 'primary' })}
@@ -526,6 +552,16 @@ export function ProjectsEditorialShowcase({
                       lightboxState.mode === 'primary'
                         ? activeLightbox.project.primaryImage
                         : activeLightbox.project.secondaryImage
+                    }
+                    width={
+                      lightboxState.mode === 'primary'
+                        ? activeLightbox.project.imageWidth
+                        : undefined
+                    }
+                    height={
+                      lightboxState.mode === 'primary'
+                        ? activeLightbox.project.imageHeight
+                        : undefined
                     }
                     alt={
                       lightboxState.mode === 'primary'

@@ -1,8 +1,10 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import type { DragonInteractionState } from '../../hooks/useDragonInteraction'
+import { AdaptiveParticleController, isPerfDebugEnabled } from './adaptiveQuality'
 import { getDragonQualityProfile } from './deviceQuality'
 import { DragonParticles } from './DragonParticles'
+import { DragonPerfDebugPanel } from './DragonPerfDebugPanel'
 
 const DRAGON_CAMERA_CONFIG = { position: [0, 0.12, 6.25] as [number, number, number], fov: 38, near: 0.1, far: 40 }
 const DRAGON_GL_CONFIG = {
@@ -62,6 +64,8 @@ export function DragonScene({
 }: DragonSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const quality = useMemo(() => getDragonQualityProfile(), [])
+  const [controller] = useState(() => new AdaptiveParticleController(quality))
+  const showPerfDebug = useMemo(() => isPerfDebugEnabled(), [])
   const [webglReady, setWebglReady] = useState<boolean>(() => detectWebGL())
   const [isStageVisible, setIsStageVisible] = useState(true)
   const [isPageVisible, setIsPageVisible] = useState(() =>
@@ -128,10 +132,19 @@ export function DragonScene({
             interactionRef={interactionRef}
             isLoginOpen={isLoginOpen}
             scrollProgressRef={scrollProgressRef}
+            controller={controller}
+            isRenderingActive={isRenderingActive}
             onDragonHoverChange={onDragonHoverChange}
           />
         </Suspense>
       </Canvas>
+
+      {showPerfDebug ? (
+        <DragonPerfDebugPanel
+          controller={controller}
+          isRenderingActive={isRenderingActive}
+        />
+      ) : null}
     </div>
   )
 }

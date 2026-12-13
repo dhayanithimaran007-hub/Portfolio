@@ -4,6 +4,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { CursorFollowPill } from '../projects/CursorFollowPill'
 import { ProjectCaseOverlay } from '../projects/ProjectCaseOverlay'
 import { ProjectIndexDrawer } from '../projects/ProjectIndexDrawer'
+import { preloadProjectImage } from '../projects/projectImageCache'
 import { ProjectsEditorialShowcase } from '../projects/ProjectsEditorialShowcase'
 import { SPIRAL_PROJECTS } from '../projects/spiralConfig'
 import { SpiralTypographyHud } from '../projects/SpiralTypographyHud'
@@ -15,6 +16,16 @@ const ProjectsSpiralStage = lazy(() =>
 )
 
 const PROJECT_COUNT = SPIRAL_PROJECTS.length
+
+/** Instant Stage-1 placeholder backdrop and skeleton frame rendered prior to WebGL hydration. */
+function SpiralStagePlaceholder() {
+  return (
+    <div className="vx-stage vx-stage-placeholder" aria-hidden="true">
+      <div className="vx-stage-core" />
+      <div className="vx-stage-skeleton-card" />
+    </div>
+  )
+}
 
 export function ProjectsSection() {
   const runwayRef = useRef<HTMLDivElement>(null)
@@ -35,8 +46,40 @@ export function ProjectsSection() {
   const [openProjectIndex, setOpenProjectIndex] = useState<number | null>(null)
   const [openSlotIndex, setOpenSlotIndex] = useState<number | null>(null)
   const [webglFailed, setWebglFailed] = useState(false)
+  const [spiralActivated, setSpiralActivated] = useState(() =>
+    typeof window !== 'undefined' ? window.location.hash === '#projects' : false
+  )
 
   const isCaseOpen = openProjectIndex !== null
+
+  // Stage 1 -> Stage 2 progressive mounting: defer secondary WebGL context & texture queue
+  // until user nears #projects so the Hero Dragon gets 100% of initial CPU/GPU bandwidth.
+  useEffect(() => {
+    if (spiralActivated) return
+    const el = runwayRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setSpiralActivated(true)
+      return
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setSpiralActivated(true)
+          io.disconnect()
+        }
+      },
+      { rootMargin: '550px 0px' }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [spiralActivated])
+
+  // Stage 4 intelligent cache warm-up: preload ONLY next project when navigating
+  useEffect(() => {
+    if (!spiralActivated) return
+    const nextIdx = (activeIndex + 1) % PROJECT_COUNT
+    preloadProjectImage(SPIRAL_PROJECTS[nextIdx].project.primaryImage)
+  }, [activeIndex, spiralActivated])
 
   const getScrollMetrics = useCallback(() => {
     const runway = runwayRef.current
@@ -153,6 +196,7 @@ export function ProjectsSection() {
 
   const handleOpenSlot = useCallback(
     (slotIndex: number) => {
+      setSpiralActivated(true)
       const projectIdx = slotIndex % PROJECT_COUNT
       setIsIndexOpen(false)
       setHoveredProjectIndex(null)
@@ -252,25 +296,29 @@ export function ProjectsSection() {
           style={{ height: `calc(100svh + ${Math.max(1, PROJECT_COUNT - 1) * 46}svh)` }}
         >
           <div ref={pinRef} className="vx-pin">
-            <Suspense fallback={<div className="vx-stage bg-[#050505]" aria-hidden="true" />}>
-              <ProjectsSpiralStage
-                scrollProgressRef={scrollProgressRef}
-                pointerClientRef={hoverPointerRef}
-                openProjectIndex={openProjectIndex}
-                openSlotIndex={openSlotIndex}
-                slotRef={slotRef}
-                isModalOpen={isCaseOpen}
-                isIndexOpen={isIndexOpen}
-                prefersReducedMotion={prefersReduced}
-                onActiveProjectChange={setActiveIndex}
-                onHoverProjectChange={setHoveredProjectIndex}
-                onSelectSlot={handleOpenSlot}
-                onProgressTick={handleProgressTick}
-                onStageKeyDown={handleStageKeyDown}
-                onWebGLUnavailable={() => setWebglFailed(true)}
-                stageElementRef={stageElementRef}
-              />
-            </Suspense>
+            {spiralActivated ? (
+              <Suspense fallback={<SpiralStagePlaceholder />}>
+                <ProjectsSpiralStage
+                  scrollProgressRef={scrollProgressRef}
+                  pointerClientRef={hoverPointerRef}
+                  openProjectIndex={openProjectIndex}
+                  openSlotIndex={openSlotIndex}
+                  slotRef={slotRef}
+                  isModalOpen={isCaseOpen}
+                  isIndexOpen={isIndexOpen}
+                  prefersReducedMotion={prefersReduced}
+                  onActiveProjectChange={setActiveIndex}
+                  onHoverProjectChange={setHoveredProjectIndex}
+                  onSelectSlot={handleOpenSlot}
+                  onProgressTick={handleProgressTick}
+                  onStageKeyDown={handleStageKeyDown}
+                  onWebGLUnavailable={() => setWebglFailed(true)}
+                  stageElementRef={stageElementRef}
+                />
+              </Suspense>
+            ) : (
+              <SpiralStagePlaceholder />
+            )}
 
             <SpiralTypographyHud
               activeIndex={activeIndex}
@@ -279,8 +327,14 @@ export function ProjectsSection() {
               isIndexOpen={isIndexOpen}
               barFillRef={barFillRef}
               mobileBarFillRef={mobileBarFillRef}
-              onToggleIndex={() => setIsIndexOpen((prev) => !prev)}
-              onJumpToProject={(idx) => scrollToProject(idx)}
+              onToggleIndex={() => {
+                setSpiralActivated(true)
+                setIsIndexOpen((prev) => !prev)
+              }}
+              onJumpToProject={(idx) => {
+                setSpiralActivated(true)
+                scrollToProject(idx)
+              }}
               onOpenActiveProject={() => handleOpenProjectCanonical(activeIndex)}
             />
 

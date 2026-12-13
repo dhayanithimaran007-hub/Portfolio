@@ -2,6 +2,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, FolderGit2, Info, Sparkles, X 
 import { useEffect, useState } from 'react'
 import { HoloSurface } from '../common/HoloSurface'
 import { SPIRAL_PROJECTS } from './spiralConfig'
+import { preloadProjectImage } from './projectImageCache'
 
 interface ProjectCaseOverlayProps {
   openIndex: number | null
@@ -77,6 +78,12 @@ export function ProjectCaseOverlay({
   const previewMode = previewState.key === openIndex ? previewState.mode : 'primary'
 
   useEffect(() => {
+    if (!isOpen || openIndex === null) return
+    const nextIdx = (openIndex + 1) % SPIRAL_PROJECTS.length
+    preloadProjectImage(SPIRAL_PROJECTS[nextIdx].project.primaryImage)
+  }, [isOpen, openIndex])
+
+  useEffect(() => {
     if (!isOpen) return
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -127,6 +134,14 @@ export function ProjectCaseOverlay({
           <HoloSurface variant="plane" className="flex h-full w-full items-center justify-center p-4">
             <img
               src={previewMode === 'primary' ? project.primaryImage : project.secondaryImage}
+              srcSet={
+                previewMode === 'primary'
+                  ? `${project.compactImage} 640w, ${project.primaryImage} 1024w`
+                  : undefined
+              }
+              sizes="(max-width: 768px) 92vw, 900px"
+              width={previewMode === 'primary' ? project.imageWidth : undefined}
+              height={previewMode === 'primary' ? project.imageHeight : undefined}
               alt={previewMode === 'primary' ? project.primaryAlt : project.secondaryAlt}
               decoding="async"
               className="h-full max-h-full w-full max-w-[1024px] object-contain"
@@ -288,8 +303,17 @@ export function ProjectCaseOverlay({
               <div className="aspect-[19/10] overflow-hidden rounded-lg border border-[#302044] bg-[#050505] transition-all duration-300 hover:border-[#B66AFF] hover:shadow-[0_0_22px_rgba(120,0,255,0.35)]">
                 <img
                   src={previewMode === 'primary' ? project.primaryImage : project.secondaryImage}
-                  alt={previewMode === 'primary' ? project.primaryAlt : project.secondaryAlt}
+                  srcSet={
+                    previewMode === 'primary'
+                      ? `${project.compactImage} 640w, ${project.primaryImage} 1024w`
+                      : undefined
+                  }
+                  sizes="(max-width: 768px) 90vw, 420px"
+                  width={previewMode === 'primary' ? project.imageWidth : undefined}
+                  height={previewMode === 'primary' ? project.imageHeight : undefined}
+                  loading="lazy"
                   decoding="async"
+                  alt={previewMode === 'primary' ? project.primaryAlt : project.secondaryAlt}
                   className="h-full w-full object-contain"
                 />
               </div>

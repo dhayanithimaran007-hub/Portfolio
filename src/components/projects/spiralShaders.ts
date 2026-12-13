@@ -14,6 +14,7 @@ export const spiralBgFragmentShader = /* glsl */ `
   uniform float uDisp;
   uniform float uTravel;
   uniform float uOpen;
+  uniform float uEffectLevel;
 
   float hash12(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -32,13 +33,21 @@ export const spiralBgFragmentShader = /* glsl */ `
 
     float vig = smoothstep(1.3, 0.15, length((uv - 0.5) * vec2(aspect, 1.0)));
 
-    float S = uSpin * 2.0 + uDisp * 0.15;
-    float rayA = 0.5 + 0.5 * sin(9.0 * a + 2.0 * S);
-    float rayB = 0.5 + 0.5 * sin(23.0 * a - 3.0 * S + 1.7);
-    float rays = pow(rayA * rayB, 3.0) * exp(-2.4 * r) * smoothstep(0.0, 0.14, r);
+    float rays = 0.0;
+    float rings = 0.0;
+    if (uEffectLevel >= 0.7) {
+      float S = uSpin * 2.0 + uDisp * 0.15;
+      float rayA = 0.5 + 0.5 * sin(9.0 * a + 2.0 * S);
+      float rayB = 0.5 + 0.5 * sin(23.0 * a - 3.0 * S + 1.7);
+      rays = pow(rayA * rayB, 3.0) * exp(-2.4 * r) * smoothstep(0.0, 0.14, r);
 
-    float ringWave = 1.0 - abs(fract(log(r + 0.001) * 2.4 - uTravel) - 0.5) * 2.0;
-    float rings = pow(max(0.0, ringWave), 22.0) * smoothstep(0.06, 0.35, r) * exp(-1.1 * r);
+      float ringWave = 1.0 - abs(fract(log(r + 0.001) * 2.4 - uTravel) - 0.5) * 2.0;
+      rings = pow(max(0.0, ringWave), 22.0) * smoothstep(0.06, 0.35, r) * exp(-1.1 * r);
+    } else {
+      float S = uSpin * 2.0 + uDisp * 0.15;
+      float rayA = 0.5 + 0.5 * sin(9.0 * a + 2.0 * S);
+      rays = rayA * rayA * exp(-2.8 * r) * smoothstep(0.0, 0.14, r) * 0.65;
+    }
 
     float halo = exp(-5.2 * r);
     float core = exp(-260.0 * r * r);
@@ -51,7 +60,9 @@ export const spiralBgFragmentShader = /* glsl */ `
     col += vec3(0.961, 0.949, 1.0) * core * 0.72; // bright #F5F2FF core source
     col *= (1.0 - uOpen * 0.62);
 
-    float grain = (hash12(gl_FragCoord.xy + fract(uTime) * 197.0) - 0.5) * 0.036;
+    float grain = uEffectLevel >= 0.7
+      ? (hash12(gl_FragCoord.xy + fract(uTime) * 197.0) - 0.5) * 0.036
+      : 0.0;
     gl_FragColor = vec4(max(vec3(0.0), col + grain), 1.0);
   }
 `
@@ -83,6 +94,7 @@ export const spiralCardFragmentShader = /* glsl */ `
   uniform float uFog;
   uniform float uHover;
   uniform float uGlint;
+  uniform float uEffectLevel;
 
   varying vec2 vUv;
   varying vec3 vNormalView;
@@ -123,10 +135,12 @@ export const spiralCardFragmentShader = /* glsl */ `
 
     col += litColor * (edgeGlow * (0.28 + uHover * 0.14) + fresnel * 0.24) * (0.38 + lambert * 0.62);
 
-    // Sweeping specular glass reflection band when hovered
-    float g = vUv.x * 0.85 + vUv.y * 0.4 - uGlint;
-    float glintActive = step(-0.4, uGlint) * step(uGlint, 1.6);
-    col += litColor * 0.24 * exp(-60.0 * g * g) * glintActive;
+    // Sweeping specular glass reflection band when hovered or revealed
+    if (uEffectLevel >= 0.4) {
+      float g = vUv.x * 0.85 + vUv.y * 0.4 - uGlint;
+      float glintActive = step(-0.4, uGlint) * step(uGlint, 1.6);
+      col += litColor * (0.24 * uEffectLevel) * exp(-60.0 * g * g) * glintActive;
+    }
 
     col += uHover * 0.045;
     col = mix(col, uStage, clamp(uFog, 0.0, 1.0));

@@ -75,6 +75,9 @@ export interface ProjectItem {
   internalTargetId?: string
   githubStatus: string
   primaryImage: string
+  compactImage: string
+  imageWidth: number
+  imageHeight: number
   secondaryImage: string
   primaryAlt: string
   secondaryAlt: string
@@ -296,7 +299,10 @@ export const PROJECTS: ProjectItem[] = [
     metricsDisclaimer:
       'Metrics reflect offline validation results on the evaluated test set, not guaranteed production performance.',
     githubStatus: 'GitHub repository link pending publication',
-    primaryImage: '/images/sentinelai.jpg',
+    primaryImage: '/images/sentinelai.webp',
+    compactImage: '/images/sentinelai-640.webp',
+    imageWidth: 1024,
+    imageHeight: 541,
     secondaryImage: sentinelFeaturesImg,
     primaryAlt:
       'SentinelAI Python ML pipeline in VS Code displaying XGBoost confusion matrix and classification metrics',
@@ -323,7 +329,10 @@ export const PROJECTS: ProjectItem[] = [
     ],
     liveDemoUrl: 'https://hackmatex.vercel.app',
     githubStatus: 'GitHub repository link pending publication',
-    primaryImage: '/images/hackmatex.png',
+    primaryImage: '/images/hackmatex.webp',
+    compactImage: '/images/hackmatex-640.webp',
+    imageWidth: 1024,
+    imageHeight: 475,
     secondaryImage: hackmateRealtimeImg,
     primaryAlt:
       'HackMateX developer collaboration platform dashboard for creating hackathons and finding teams',
@@ -351,7 +360,10 @@ export const PROJECTS: ProjectItem[] = [
       'Database integration',
     ],
     githubStatus: 'GitHub repository link pending publication',
-    primaryImage: '/images/campusfixit.jpg',
+    primaryImage: '/images/campusfixit.webp',
+    compactImage: '/images/campusfixit-640.webp',
+    imageWidth: 1024,
+    imageHeight: 546,
     secondaryImage: smartCampusFlowImg,
     primaryAlt:
       'Smart Campus CampusFixit Operations Command Center desktop UI showing live MySQL metrics and complaint analytics',
@@ -379,7 +391,10 @@ export const PROJECTS: ProjectItem[] = [
     ],
     internalTargetId: 'hero',
     githubStatus: 'Running live in this portfolio hero',
-    primaryImage: '/images/dragon-lore.jpg',
+    primaryImage: '/images/dragon-lore.webp',
+    compactImage: '/images/dragon-lore-640.webp',
+    imageWidth: 1024,
+    imageHeight: 478,
     secondaryImage: dragonInteractionImg,
     primaryAlt: 'Dragon Lore interactive 3D purple particle dragon portfolio hero preview',
     secondaryAlt: 'Dragon Lore cursor kinematics and raycast physics schematic',
