@@ -1,6 +1,5 @@
 import dragonInteractionImg from '../assets/previews/dragon-interaction.svg'
 import hackmateRealtimeImg from '../assets/previews/hackmate-realtime.svg'
-import sentinelFeaturesImg from '../assets/previews/sentinel-features.svg'
 import smartCampusFlowImg from '../assets/previews/smart-campus-flow.svg'
 
 export interface NavItem {
@@ -11,14 +10,13 @@ export interface NavItem {
 
 export interface AchievementItem {
   id: string
-  category: 'Academic Performance' | 'Internship Experience'
+  category: 'Academic Performance'
   numericValue?: number
   decimals?: number
   suffix?: string
   valueLabel: string
   title: string
   subtitle: string
-  highlight?: string
 }
 
 export interface HackathonParticipationItem {
@@ -65,6 +63,11 @@ export interface ProjectMetric {
   note?: string
 }
 
+export interface ProjectTechGroup {
+  group: string
+  items: string[]
+}
+
 export interface ProjectItem {
   id: 'sentinelai' | 'hackmatex' | 'smart-campus' | 'dragon-lore'
   number: string
@@ -77,7 +80,9 @@ export interface ProjectItem {
   problem: string
   solution: string
   technologies: string[]
+  technologyGroups?: ProjectTechGroup[]
   features: string[]
+  highlights?: string[]
   metrics?: ProjectMetric[]
   metricsDisclaimer?: string
   githubUrl?: string
@@ -85,12 +90,12 @@ export interface ProjectItem {
   internalTargetId?: string
   githubStatus: string
   primaryImage: string
-  compactImage: string
+  compactImage?: string
   imageWidth: number
   imageHeight: number
-  secondaryImage: string
+  secondaryImage?: string
   primaryAlt: string
-  secondaryAlt: string
+  secondaryAlt?: string
 }
 
 export interface SkillCategory {
@@ -222,15 +227,6 @@ export const ACHIEVEMENTS: AchievementItem[] = [
     title: 'Current CGPA',
     subtitle: 'B.E. Computer Science Engineering at Rajalakshmi Engineering College.',
   },
-  {
-    id: 'internship',
-    category: 'Internship Experience',
-    valueLabel: 'BICS GLOBAL',
-    title: 'AI/ML INTERNSHIP',
-    subtitle:
-      'Applying Python programming and Machine Learning foundations in an industry setting as an AI/ML intern.',
-    highlight: 'BICS GLOBAL',
-  },
 ]
 
 export const HACKATHON_PARTICIPATIONS: HackathonParticipationItem[] = [
@@ -300,36 +296,80 @@ export const PROJECTS: ProjectItem[] = [
     number: '01',
     code: 'PROJECT 01',
     name: 'SentinelAI',
-    category: 'Machine Learning / FinTech',
-    headline: 'Detecting Fraud Before It Happens.',
+    category: 'Machine Learning / Full-Stack Platform',
+    headline: 'Intelligent Transaction Security & Fraud Detection Platform.',
     description:
-      'An AI-powered credit card fraud detection system using machine learning.',
+      'SentinelAI is an end-to-end machine learning-powered fraud detection platform designed to identify suspicious financial transactions using a trained XGBoost classification model.',
     problem:
-      'Credit card transaction streams are severely class-imbalanced, causing standard classifiers to optimize raw accuracy while missing rare fraudulent transactions.',
+      'Imbalanced credit card transaction streams require domain-aware preprocessing, tuned gradient-boosted trees, and resilient backend scoring APIs paired with persistent analytics tracking.',
     solution:
-      'Trained an XGBoost classification pipeline using Scikit-learn, Pandas, and NumPy with imbalance-aware preprocessing and precision-recall threshold calibration.',
-    technologies: ['Python', 'XGBoost', 'Scikit-learn', 'NumPy', 'Pandas'],
+      'I independently developed the machine learning pipeline, including data preprocessing, feature engineering, model training, hyperparameter tuning, evaluation, and deployment. The platform provides real-time transaction scoring, bulk CSV analysis, fraud probability assessment, and historical prediction tracking through an interactive dashboard.',
+    technologies: [
+      'Python',
+      'Scikit-learn',
+      'XGBoost',
+      'Pandas',
+      'NumPy',
+      'FastAPI',
+      'Pydantic',
+      'Uvicorn',
+      'React',
+      'TypeScript',
+      'Tailwind CSS',
+      'Vite',
+      'Supabase PostgreSQL',
+      'Vercel',
+      'Render',
+      'GitHub',
+    ],
+    technologyGroups: [
+      {
+        group: 'Machine Learning',
+        items: ['Python', 'Scikit-learn', 'XGBoost', 'Pandas', 'NumPy'],
+      },
+      {
+        group: 'Backend',
+        items: ['FastAPI', 'Pydantic', 'Uvicorn'],
+      },
+      {
+        group: 'Frontend',
+        items: ['React', 'TypeScript', 'Tailwind CSS', 'Vite'],
+      },
+      {
+        group: 'Database & Deployment',
+        items: ['Supabase PostgreSQL', 'Vercel', 'Render', 'GitHub'],
+      },
+    ],
     features: [
-      'Fraud detection using XGBoost',
-      'Handling highly imbalanced datasets',
-      'Classification threshold optimization',
-      'Model evaluation using F1-score and PR-AUC',
+      'Real-time Fraud Detection',
+      'XGBoost-powered Classification',
+      'Single Transaction Analysis',
+      'Bulk CSV Transaction Analysis',
+      'Fraud Probability Scoring',
+      'Prediction History',
+      'Interactive Analytics Dashboard',
+      'Supabase Database Persistence',
+    ],
+    highlights: [
+      'First end-to-end machine learning project.',
+      'Independently implemented the ML training and evaluation pipeline.',
+      'Worked with an imbalanced credit card fraud dataset.',
+      'Implemented XGBoost with hyperparameter tuning.',
+      'Deployed the model through a FastAPI backend.',
+      'Built a production-style dashboard with persistent database storage.',
     ],
     metrics: [
-      { label: 'F1-Score (Evaluated Model)', value: '0.7464' },
-      { label: 'PR-AUC (Evaluated Model)', value: '0.81495' },
+      { label: 'Precision', value: '92.59%' },
+      { label: 'Recall', value: '78.95%' },
+      { label: 'F1-Score', value: '85.23%' },
+      { label: 'PR-AUC', value: '82.18%' },
     ],
-    metricsDisclaimer:
-      'Metrics reflect offline validation results on the evaluated test set, not guaranteed production performance.',
     githubStatus: 'GitHub repository link pending publication',
-    primaryImage: '/images/sentinelai.webp',
-    compactImage: '/images/sentinelai-640.webp',
-    imageWidth: 1024,
-    imageHeight: 541,
-    secondaryImage: sentinelFeaturesImg,
+    primaryImage: '/images/new%20sentinelai.png',
+    imageWidth: 1366,
+    imageHeight: 640,
     primaryAlt:
-      'SentinelAI Python ML pipeline in VS Code displaying XGBoost confusion matrix and classification metrics',
-    secondaryAlt: 'SentinelAI XGBoost data processing and validation overview',
+      'SentinelAI Command Dashboard displaying real-time fraud intelligence telemetry, XGBoost fraud engine metrics (Precision 92.59%, Recall 78.95%, F1-Score 85.23%, PR-AUC 82.18%), and PostgreSQL sync',
   },
   {
     id: 'hackmatex',

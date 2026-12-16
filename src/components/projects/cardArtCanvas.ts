@@ -7,14 +7,14 @@ const CARD_W = 1024
 const CARD_H = 640
 
 const DETAIL_FOCUS_BY_ID: Record<string, { focusX: number; focusY: number; zoom: number }> = {
-  sentinelai: { focusX: 0.45, focusY: 0.85, zoom: 1.12 },
+  sentinelai: { focusX: 0.78, focusY: 0.56, zoom: 1.12 },
   hackmatex: { focusX: 0.22, focusY: 0.56, zoom: 1.10 },
   'smart-campus': { focusX: 0.70, focusY: 0.78, zoom: 1.12 },
   'dragon-lore': { focusX: 0.50, focusY: 0.45, zoom: 1.12 },
 }
 
 const ALT_FOCUS_BY_ID: Record<string, { focusX: number; focusY: number; zoom: number }> = {
-  sentinelai: { focusX: 0.42, focusY: 0.18, zoom: 1.08 },
+  sentinelai: { focusX: 0.28, focusY: 0.42, zoom: 1.10 },
   hackmatex: { focusX: 0.80, focusY: 0.56, zoom: 1.10 },
   'smart-campus': { focusX: 0.55, focusY: 0.22, zoom: 1.12 },
   'dragon-lore': { focusX: 0.14, focusY: 0.45, zoom: 1.08 },
@@ -337,12 +337,13 @@ export function createProjectCardTexture(
       : Math.min(4, maxAnisotropy)
   texture.generateMipmaps = true
 
-  // Use lightweight 640w WebP on mobile/tablet OR distant turn-2 slots; full 1024w WebP on desktop/primary
+  // Use lightweight 640w WebP on mobile/tablet OR distant turn-2 slots when available
   const useCompactImage =
-    deviceClass === 'mobile' ||
-    (deviceClass === 'tablet' && spec.variant !== 'primary') ||
-    spec.variant === 'tertiary'
-  const preferredSrc = useCompactImage ? spec.compactImageSrc : spec.imageSrc
+    Boolean(spec.compactImageSrc) &&
+    (deviceClass === 'mobile' ||
+      (deviceClass === 'tablet' && spec.variant !== 'primary') ||
+      spec.variant === 'tertiary')
+  const preferredSrc = useCompactImage && spec.compactImageSrc ? spec.compactImageSrc : spec.imageSrc
 
   let disposed = false
   let loadedImg: HTMLImageElement | null = getCachedProjectImageSync(preferredSrc)

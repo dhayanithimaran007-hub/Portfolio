@@ -75,7 +75,16 @@ export function ProjectCaseOverlay({
   const isOpen = openIndex !== null
   const activeMeta = openIndex !== null ? SPIRAL_PROJECTS[openIndex] : SPIRAL_PROJECTS[0]
   const { project } = activeMeta
-  const previewMode = previewState.key === openIndex ? previewState.mode : 'primary'
+  const hasSecondaryPreview = Boolean(project.secondaryImage)
+  const rawMode = previewState.key === openIndex ? previewState.mode : 'primary'
+  const previewMode: 'primary' | 'secondary' =
+    rawMode === 'secondary' && hasSecondaryPreview ? 'secondary' : 'primary'
+  const activePreviewSrc =
+    previewMode === 'secondary' && project.secondaryImage
+      ? project.secondaryImage
+      : project.primaryImage
+  const activePreviewAlt =
+    previewMode === 'secondary' && project.secondaryAlt ? project.secondaryAlt : project.primaryAlt
 
   useEffect(() => {
     if (!isOpen || openIndex === null) return
@@ -133,16 +142,17 @@ export function ProjectCaseOverlay({
         {webglFailed && isOpen ? (
           <HoloSurface variant="plane" className="flex h-full w-full items-center justify-center p-4">
             <img
-              src={previewMode === 'primary' ? project.primaryImage : project.secondaryImage}
+              key={`${project.id}-${previewMode}-${activePreviewSrc}`}
+              src={activePreviewSrc}
               srcSet={
-                previewMode === 'primary'
+                previewMode === 'primary' && project.compactImage
                   ? `${project.compactImage} 640w, ${project.primaryImage} 1024w`
                   : undefined
               }
               sizes="(max-width: 768px) 92vw, 900px"
               width={previewMode === 'primary' ? project.imageWidth : undefined}
               height={previewMode === 'primary' ? project.imageHeight : undefined}
-              alt={previewMode === 'primary' ? project.primaryAlt : project.secondaryAlt}
+              alt={activePreviewAlt}
               decoding="async"
               className="h-full max-h-full w-full max-w-[1024px] object-contain"
             />
@@ -258,53 +268,114 @@ export function ProjectCaseOverlay({
               <span className="font-tech mb-2 block text-[11px] font-medium tracking-[0.12em] uppercase text-[#C4BCD6]">
                 Technology Stack
               </span>
-              <div className="flex flex-wrap gap-2">
-                {project.technologies.map((tech) => (
-                  <span
-                    key={tech}
-                    className="font-tech border-b border-[#B66AFF]/45 bg-[#10091B]/70 px-2.5 py-1 text-xs font-medium tracking-[0.08em] uppercase text-[#E4D4FF]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
+              {project.technologyGroups ? (
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {project.technologyGroups.map((grp) => (
+                    <div key={grp.group} className="border-l border-[#7800FF]/70 pl-2.5">
+                      <span className="font-tech block text-[10px] font-medium tracking-[0.1em] uppercase text-[#B66AFF]">
+                        {grp.group}
+                      </span>
+                      <div className="mt-1 flex flex-wrap gap-1.5">
+                        {grp.items.map((tech) => (
+                          <span
+                            key={tech}
+                            className="font-tech border-b border-[#B66AFF]/45 bg-[#10091B]/70 px-2 py-0.5 text-[11px] font-medium tracking-[0.06em] uppercase text-[#E4D4FF]"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {project.technologies.map((tech) => (
+                    <span
+                      key={tech}
+                      className="font-tech border-b border-[#B66AFF]/45 bg-[#10091B]/70 px-2.5 py-1 text-xs font-medium tracking-[0.08em] uppercase text-[#E4D4FF]"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
+
+            {project.features.length > 0 ? (
+              <div>
+                <span className="font-tech mb-1.5 block text-[11px] font-medium tracking-[0.12em] uppercase text-[#C4BCD6]">
+                  Key Features
+                </span>
+                <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                  {project.features.map((feat) => (
+                    <li key={feat} className="flex items-start gap-2 text-xs text-[#E4D4FF]">
+                      <span className="mt-1.5 h-1 w-1 shrink-0 bg-[#B66AFF]" aria-hidden="true" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            {project.highlights && project.highlights.length > 0 ? (
+              <div>
+                <span className="font-tech mb-1.5 block text-[11px] font-medium tracking-[0.12em] uppercase text-[#C4BCD6]">
+                  Project Highlights
+                </span>
+                <ul className="space-y-1">
+                  {project.highlights.map((hl) => (
+                    <li key={hl} className="flex items-start gap-2 text-xs leading-snug text-[#C4BCD6]">
+                      <span className="mt-1.5 h-1 w-1 shrink-0 bg-[#7800FF]" aria-hidden="true" />
+                      <span>{hl}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
 
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <span className="font-tech text-[11px] font-medium tracking-[0.12em] uppercase text-[#C4BCD6]">
-                  Architecture Views
+                  {hasSecondaryPreview ? 'Architecture Views' : 'Dashboard Preview'}
                 </span>
-                <div className="flex gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewState({ key: openIndex, mode: 'primary' })}
-                    className={`font-tech px-2.5 py-1 text-[11px] font-medium tracking-[0.1em] uppercase transition-colors ${
-                      previewMode === 'primary'
-                        ? 'bg-[#7800FF] text-[#F5F2FF]'
-                        : 'text-[#C4BCD6] hover:text-[#F5F2FF]'
-                    }`}
-                  >
-                    Overview
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewState({ key: openIndex, mode: 'secondary' })}
-                    className={`font-tech px-2.5 py-1 text-[11px] font-medium tracking-[0.1em] uppercase transition-colors ${
-                      previewMode === 'secondary'
-                        ? 'bg-[#7800FF] text-[#F5F2FF]'
-                        : 'text-[#C4BCD6] hover:text-[#F5F2FF]'
-                    }`}
-                  >
-                    Pipeline
-                  </button>
-                </div>
+                {hasSecondaryPreview ? (
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewState({ key: openIndex, mode: 'primary' })}
+                      className={`font-tech px-2.5 py-1 text-[11px] font-medium tracking-[0.1em] uppercase transition-colors ${
+                        previewMode === 'primary'
+                          ? 'bg-[#7800FF] text-[#F5F2FF]'
+                          : 'text-[#C4BCD6] hover:text-[#F5F2FF]'
+                      }`}
+                    >
+                      Overview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewState({ key: openIndex, mode: 'secondary' })}
+                      className={`font-tech px-2.5 py-1 text-[11px] font-medium tracking-[0.1em] uppercase transition-colors ${
+                        previewMode === 'secondary'
+                          ? 'bg-[#7800FF] text-[#F5F2FF]'
+                          : 'text-[#C4BCD6] hover:text-[#F5F2FF]'
+                      }`}
+                    >
+                      Pipeline
+                    </button>
+                  </div>
+                ) : null}
               </div>
-              <div className="aspect-[19/10] overflow-hidden rounded-lg border border-[#302044] bg-[#050505] transition-all duration-300 hover:border-[#B66AFF] hover:shadow-[0_0_22px_rgba(120,0,255,0.35)]">
+              <div
+                className={`${
+                  !hasSecondaryPreview && project.id === 'sentinelai' ? 'aspect-[1366/640]' : 'aspect-[19/10]'
+                } overflow-hidden rounded-lg border border-[#302044] bg-[#050505] transition-all duration-300 hover:border-[#B66AFF] hover:shadow-[0_0_22px_rgba(120,0,255,0.35)]`}
+              >
                 <img
-                  src={previewMode === 'primary' ? project.primaryImage : project.secondaryImage}
+                  key={`thumb-${project.id}-${previewMode}-${activePreviewSrc}`}
+                  src={activePreviewSrc}
                   srcSet={
-                    previewMode === 'primary'
+                    previewMode === 'primary' && project.compactImage
                       ? `${project.compactImage} 640w, ${project.primaryImage} 1024w`
                       : undefined
                   }
@@ -313,7 +384,7 @@ export function ProjectCaseOverlay({
                   height={previewMode === 'primary' ? project.imageHeight : undefined}
                   loading="lazy"
                   decoding="async"
-                  alt={previewMode === 'primary' ? project.primaryAlt : project.secondaryAlt}
+                  alt={activePreviewAlt}
                   className="h-full w-full object-contain"
                 />
               </div>

@@ -23,7 +23,7 @@ export interface SpiralSlotSpec {
   variant: 'primary' | 'secondary' | 'tertiary'
   meta: SpiralProjectMeta
   imageSrc: string
-  compactImageSrc: string
+  compactImageSrc?: string
   subtitleTag: string
 }
 
@@ -34,14 +34,16 @@ const META_BY_ID: Record<ProjectItem['id'], Omit<SpiralProjectMeta, 'project'>> 
     cardBg: '#120624',
     inkHex: '#F5F2FF',
     dotHex: '#B66AFF',
-    cardHeadline: 'Detecting fraud / before it happens.',
-    metaLine: 'Machine Learning · Python · XGBoost · Scikit-learn',
-    year: 'Evaluated',
-    role: 'ML Pipeline & Threshold Optimization',
-    stackSummary: 'Python · XGBoost · Scikit-learn · NumPy · Pandas',
+    cardHeadline: 'Intelligent transaction / fraud defense.',
+    metaLine: 'ML & Full-Stack · Python · XGBoost · FastAPI · React · Supabase',
+    year: 'Full-Stack ML',
+    role: 'End-to-End ML Pipeline, FastAPI & React Platform',
+    stackSummary: 'Python · XGBoost · FastAPI · React · TypeScript · Supabase',
     stats: [
-      { value: '0.7464', label: 'Evaluated F1-Score' },
-      { value: '0.81495', label: 'Evaluated PR-AUC' },
+      { value: '92.59%', label: 'Precision' },
+      { value: '78.95%', label: 'Recall' },
+      { value: '85.23%', label: 'F1-Score' },
+      { value: '82.18%', label: 'PR-AUC' },
     ],
   },
   hackmatex: {

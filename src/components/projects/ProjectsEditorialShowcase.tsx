@@ -93,6 +93,7 @@ interface ProjectPreviewFrameProps {
   height?: number
   alt: string
   tagLabel: string
+  aspectClassName?: string
   onExpand: () => void
   className?: string
 }
@@ -105,6 +106,7 @@ function ProjectPreviewFrame({
   height,
   alt,
   tagLabel,
+  aspectClassName = 'aspect-[19/10]',
   onExpand,
   className = '',
 }: ProjectPreviewFrameProps) {
@@ -126,8 +128,9 @@ function ProjectPreviewFrame({
           </span>
         </div>
 
-        <div className="relative aspect-[19/10] w-full overflow-hidden rounded-xl border border-[#302044] bg-[#050505] transition-all duration-300 group-hover:border-[#B66AFF] group-hover:shadow-[0_0_32px_rgba(120,0,255,0.42)]">
+        <div className={`relative ${aspectClassName} w-full overflow-hidden rounded-xl border border-[#302044] bg-[#050505] transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-[#B66AFF] group-hover:shadow-[0_0_34px_rgba(120,0,255,0.45)]`}>
           <img
+            key={imageSrc}
             src={imageSrc}
             srcSet={compactImageSrc ? `${compactImageSrc} 640w, ${imageSrc} 1024w` : undefined}
             sizes="(max-width: 768px) 92vw, 680px"
@@ -136,7 +139,7 @@ function ProjectPreviewFrame({
             alt={alt}
             loading="lazy"
             decoding="async"
-            className="h-full w-full rounded-xl object-contain"
+            className="h-full w-full rounded-xl object-contain transition-opacity duration-300 group-hover:opacity-100"
           />
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#050505]/75 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
@@ -226,91 +229,140 @@ export function ProjectsEditorialShowcase({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.75, ease: CINEMATIC_EASE }}
-          className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12"
+          className="space-y-7 lg:space-y-8"
         >
-          <div className="space-y-6 lg:col-span-5">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="font-tech bg-[#7800FF]/20 px-3 py-1 text-[11px] font-medium tracking-[0.14em] uppercase text-[#D6B5FF]">
-                FLAGSHIP BUILD // 01
-              </span>
-              <span className="font-tech text-xs font-medium tracking-[0.12em] uppercase text-[#B66AFF]">
-                {sentinel.project.category}
-              </span>
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            <div className="space-y-5 lg:col-span-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-tech bg-[#7800FF]/20 px-3 py-1 text-[11px] font-medium tracking-[0.14em] uppercase text-[#D6B5FF]">
+                  FLAGSHIP BUILD // 01
+                </span>
+                <span className="font-tech text-xs font-medium tracking-[0.12em] uppercase text-[#B66AFF]">
+                  {sentinel.project.category}
+                </span>
+              </div>
+
+              <div>
+                <h3 className="font-display-condensed text-[clamp(2.8rem,6.5vw,5rem)] leading-[0.92] font-extrabold text-[#F5F2FF]">
+                  {sentinel.project.displayTitle ?? sentinel.project.name}
+                </h3>
+                <p className="mt-2 text-lg font-medium text-[#D6B5FF] sm:text-xl">
+                  {sentinel.project.headline}
+                </p>
+              </div>
+
+              <div className="space-y-3 text-[15px] leading-relaxed text-[#C4BCD6] sm:text-base">
+                <p>{sentinel.project.description}</p>
+                <p className="text-[#B9B0CC]">{sentinel.project.solution}</p>
+              </div>
+
+              <ProjectActions
+                meta={sentinel}
+                projectIndex={0}
+                onOpenProject={onOpenProject}
+                onJumpToHero={onJumpToHero}
+              />
             </div>
 
-            <div>
-              <h3 className="font-display-condensed text-[clamp(2.8rem,6.5vw,5rem)] leading-[0.92] font-extrabold text-[#F5F2FF]">
-                {sentinel.project.displayTitle ?? sentinel.project.name}
-              </h3>
-              <p className="mt-2 text-lg font-medium text-[#D6B5FF] sm:text-xl">
-                {sentinel.project.headline}
-              </p>
-            </div>
+            {/* Primary SentinelAI Command Dashboard Preview + XGBoost Evaluation Metrics */}
+            <div className="relative space-y-4 lg:col-span-7" data-ui-interactive="true">
+              <div className="holo-ambient-orb pointer-events-none absolute inset-4 rounded-full" aria-hidden="true" />
 
-            <p className="max-w-xl text-[15px] leading-relaxed text-[#C4BCD6] sm:text-base">
-              {sentinel.project.description} {sentinel.project.solution}
-            </p>
+              <ProjectPreviewFrame
+                imageSrc={sentinel.project.primaryImage}
+                compactImageSrc={sentinel.project.compactImage}
+                width={sentinel.project.imageWidth}
+                height={sentinel.project.imageHeight}
+                alt={sentinel.project.primaryAlt}
+                tagLabel="01 // SENTINELAI FRAUD DETECTION DASHBOARD"
+                aspectClassName="aspect-[1366/640]"
+                onExpand={() => setLightboxState({ index: 0, mode: 'primary' })}
+              />
 
-            {/* Open Floating Validation Metrics */}
-            <div className="flex flex-wrap gap-8 border-y border-[#302044]/75 py-4">
-              {sentinel.stats.map((stat) => (
-                <div key={stat.label}>
-                  <span className="font-display block text-3xl font-bold text-[#F5F2FF] sm:text-4xl">
-                    {stat.value}
-                  </span>
-                  <span className="font-tech mt-0.5 block text-[11px] font-medium tracking-[0.12em] uppercase text-[#B66AFF]">
-                    {stat.label}
-                  </span>
+              <HoloSurface variant="plane" className="border border-[#302044]/85 p-4 sm:p-5">
+                <span className="font-tech mb-3 block text-[11px] font-medium tracking-[0.14em] uppercase text-[#B66AFF]">
+                  ACTUAL MODEL PERFORMANCE // XGBOOST EVALUATION
+                </span>
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  {sentinel.stats.map((stat) => (
+                    <div key={stat.label} className="border-l-2 border-[#7800FF]/70 pl-3">
+                      <span className="font-display block text-2xl font-bold text-[#F5F2FF] sm:text-[1.65rem]">
+                        {stat.value}
+                      </span>
+                      <span className="font-tech mt-0.5 block text-[11px] font-medium tracking-[0.11em] uppercase text-[#B66AFF]">
+                        {stat.label}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-
-            <FloatingTechRow items={sentinel.project.technologies} />
-            <ProjectActions
-              meta={sentinel}
-              projectIndex={0}
-              onOpenProject={onOpenProject}
-              onJumpToHero={onJumpToHero}
-            />
-          </div>
-
-          {/* Large 16:9 Primary Screenshot + Overlapping Secondary Schematic */}
-          <div className="relative lg:col-span-7 lg:pb-10" data-ui-interactive="true">
-            <div className="holo-ambient-orb pointer-events-none absolute inset-4 rounded-full" aria-hidden="true" />
-
-            <ProjectPreviewFrame
-              imageSrc={sentinel.project.primaryImage}
-              compactImageSrc={sentinel.project.compactImage}
-              width={sentinel.project.imageWidth}
-              height={sentinel.project.imageHeight}
-              alt={sentinel.project.primaryAlt}
-              tagLabel="01 // MODELING & CONFUSION MATRIX EVALUATION"
-              onExpand={() => setLightboxState({ index: 0, mode: 'primary' })}
-            />
-
-            <div className="relative z-20 -mt-8 ml-auto hidden w-[54%] sm:mr-3 md:block">
-              <HoloSurface variant="chamfer" className="p-3 shadow-[0_24px_54px_-12px_rgba(120,0,255,0.45)]">
-                <button
-                  type="button"
-                  onClick={() => setLightboxState({ index: 0, mode: 'secondary' })}
-                  aria-label={`Open enlarged pipeline diagram: ${sentinel.project.secondaryAlt}`}
-                  className="group block w-full text-left"
-                >
-                  <span className="font-tech mb-1.5 block text-[11px] font-medium tracking-[0.12em] uppercase text-[#B66AFF]">
-                    LAYER 02 // XGBOOST VALIDATION SCHEMATIC
-                  </span>
-                  <div className="aspect-[19/10] overflow-hidden rounded-lg border border-[#302044] bg-[#050505]">
-                    <img
-                      src={sentinel.project.secondaryImage}
-                      alt={sentinel.project.secondaryAlt}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-contain opacity-95"
-                    />
-                  </div>
-                </button>
               </HoloSurface>
             </div>
+          </div>
+
+          {/* Categorized Tech Stack, Key Features & Project Highlights Band */}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-12" data-ui-interactive="true">
+            {sentinel.project.technologyGroups ? (
+              <HoloSurface variant="plane" className="p-5 sm:p-6 md:col-span-2 lg:col-span-5">
+                <span className="font-tech mb-4 block text-xs font-medium tracking-[0.14em] uppercase text-[#D6B5FF]">
+                  TECHNOLOGY STACK // FULL ARCHITECTURE
+                </span>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {sentinel.project.technologyGroups.map((group) => (
+                    <div key={group.group} className="space-y-2 border-l-2 border-[#7800FF]/70 pl-3">
+                      <span className="font-tech block text-[11px] font-semibold tracking-[0.12em] uppercase text-[#B66AFF]">
+                        {group.group}
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {group.items.map((item) => (
+                          <span
+                            key={item}
+                            className="font-tech border-b border-[#302044] bg-[#050505]/70 px-2 py-1 text-[11px] font-medium tracking-[0.07em] uppercase text-[#F5F2FF]"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </HoloSurface>
+            ) : null}
+
+            <HoloSurface variant="plane" className="p-5 sm:p-6 lg:col-span-3">
+              <span className="font-tech mb-4 block text-xs font-medium tracking-[0.14em] uppercase text-[#D6B5FF]">
+                KEY FEATURES
+              </span>
+              <ul className="space-y-2">
+                {sentinel.project.features.map((feat) => (
+                  <li
+                    key={feat}
+                    className="flex items-start gap-2.5 text-sm leading-snug text-[#E4D4FF]"
+                  >
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#B66AFF]" aria-hidden="true" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </HoloSurface>
+
+            {sentinel.project.highlights ? (
+              <HoloSurface variant="chamfer" className="p-5 sm:p-6 lg:col-span-4">
+                <span className="font-tech mb-4 block text-xs font-medium tracking-[0.14em] uppercase text-[#D6B5FF]">
+                  PROJECT HIGHLIGHTS
+                </span>
+                <ul className="space-y-2.5">
+                  {sentinel.project.highlights.map((highlight) => (
+                    <li
+                      key={highlight}
+                      className="flex items-start gap-2.5 text-sm leading-relaxed text-[#C8C0DA]"
+                    >
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#7800FF]" aria-hidden="true" />
+                      <span>{highlight}</span>
+                    </li>
+                  ))}
+                </ul>
+              </HoloSurface>
+            ) : null}
           </div>
         </motion.article>
 
@@ -487,7 +539,7 @@ export function ProjectsEditorialShowcase({
               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
               transition={{ duration: 0.25, ease: CINEMATIC_EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[min(1072px,94vw)]"
+              className="w-full max-w-[min(1240px,94vw)]"
             >
               <HoloSurface variant="chamfer" interactive={false} className="p-4 sm:p-6">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -501,28 +553,32 @@ export function ProjectsEditorialShowcase({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setLightboxState({ ...lightboxState, mode: 'primary' })}
-                      className={`font-tech rounded-lg px-3 py-1.5 text-[11px] font-medium tracking-[0.11em] uppercase transition-colors ${
-                        lightboxState.mode === 'primary'
-                          ? 'bg-[#7800FF] text-[#F5F2FF]'
-                          : 'border border-[#302044] text-[#C4BCD6] hover:text-[#F5F2FF]'
-                      }`}
-                    >
-                      Screenshot
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setLightboxState({ ...lightboxState, mode: 'secondary' })}
-                      className={`font-tech rounded-lg px-3 py-1.5 text-[11px] font-medium tracking-[0.11em] uppercase transition-colors ${
-                        lightboxState.mode === 'secondary'
-                          ? 'bg-[#7800FF] text-[#F5F2FF]'
-                          : 'border border-[#302044] text-[#C4BCD6] hover:text-[#F5F2FF]'
-                      }`}
-                    >
-                      Architecture
-                    </button>
+                    {activeLightbox.project.secondaryImage ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setLightboxState({ ...lightboxState, mode: 'primary' })}
+                          className={`font-tech rounded-lg px-3 py-1.5 text-[11px] font-medium tracking-[0.11em] uppercase transition-colors ${
+                            lightboxState.mode === 'primary'
+                              ? 'bg-[#7800FF] text-[#F5F2FF]'
+                              : 'border border-[#302044] text-[#C4BCD6] hover:text-[#F5F2FF]'
+                          }`}
+                        >
+                          Screenshot
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLightboxState({ ...lightboxState, mode: 'secondary' })}
+                          className={`font-tech rounded-lg px-3 py-1.5 text-[11px] font-medium tracking-[0.11em] uppercase transition-colors ${
+                            lightboxState.mode === 'secondary'
+                              ? 'bg-[#7800FF] text-[#F5F2FF]'
+                              : 'border border-[#302044] text-[#C4BCD6] hover:text-[#F5F2FF]'
+                          }`}
+                        >
+                          Architecture
+                        </button>
+                      </>
+                    ) : null}
                     <button
                       type="button"
                       onClick={() => {
@@ -546,36 +602,41 @@ export function ProjectsEditorialShowcase({
                   </div>
                 </div>
 
-                <div className="flex w-full items-center justify-center overflow-hidden rounded-xl border border-[#302044] bg-[#050505]">
-                  <img
-                    src={
-                      lightboxState.mode === 'primary'
-                        ? activeLightbox.project.primaryImage
-                        : activeLightbox.project.secondaryImage
-                    }
-                    width={
-                      lightboxState.mode === 'primary'
-                        ? activeLightbox.project.imageWidth
-                        : undefined
-                    }
-                    height={
-                      lightboxState.mode === 'primary'
-                        ? activeLightbox.project.imageHeight
-                        : undefined
-                    }
-                    alt={
-                      lightboxState.mode === 'primary'
-                        ? activeLightbox.project.primaryAlt
-                        : activeLightbox.project.secondaryAlt
-                    }
-                    decoding="async"
-                    className={
-                      lightboxState.mode === 'primary'
-                        ? 'mx-auto block max-h-[76vh] w-auto max-w-[min(1024px,100%)] object-contain'
-                        : 'mx-auto block aspect-[19/10] max-h-[76vh] w-full max-w-[1024px] object-contain'
-                    }
-                  />
-                </div>
+                {(() => {
+                  const useSecondary =
+                    lightboxState.mode === 'secondary' && Boolean(activeLightbox.project.secondaryImage)
+                  const lightboxSrc =
+                    useSecondary && activeLightbox.project.secondaryImage
+                      ? activeLightbox.project.secondaryImage
+                      : activeLightbox.project.primaryImage
+                  const lightboxAlt =
+                    useSecondary && activeLightbox.project.secondaryAlt
+                      ? activeLightbox.project.secondaryAlt
+                      : activeLightbox.project.primaryAlt
+
+                  return (
+                    <div className="flex w-full items-center justify-center overflow-hidden rounded-xl border border-[#302044] bg-[#050505]">
+                      <img
+                        key={`${activeLightbox.project.id}-${useSecondary ? 'secondary' : 'primary'}-${lightboxSrc}`}
+                        src={lightboxSrc}
+                        width={useSecondary ? undefined : activeLightbox.project.imageWidth}
+                        height={useSecondary ? undefined : activeLightbox.project.imageHeight}
+                        alt={lightboxAlt}
+                        decoding="async"
+                        style={
+                          useSecondary
+                            ? undefined
+                            : { maxWidth: `min(${activeLightbox.project.imageWidth}px, 100%)` }
+                        }
+                        className={
+                          useSecondary
+                            ? 'mx-auto block aspect-[19/10] max-h-[78vh] w-full max-w-[1024px] object-contain'
+                            : 'mx-auto block max-h-[78vh] w-auto max-w-full object-contain'
+                        }
+                      />
+                    </div>
+                  )
+                })()}
               </HoloSurface>
             </motion.div>
           </motion.div>
