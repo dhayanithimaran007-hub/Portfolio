@@ -88,7 +88,7 @@ export function ExperienceSection() {
                 key={entry.id}
                 initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.12 }}
+                viewport={{ once: true, amount: 'some' }}
                 transition={{ duration: 0.68, delay: idx * 0.08, ease: CINEMATIC_EASE }}
                 className="h-full"
               >

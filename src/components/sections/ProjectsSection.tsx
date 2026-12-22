@@ -1,6 +1,7 @@
 import { useReducedMotion } from 'framer-motion'
 import { FolderGit2 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { ErrorBoundary } from '../common/ErrorBoundary'
 import { CursorFollowPill } from '../projects/CursorFollowPill'
 import { ProjectCaseOverlay } from '../projects/ProjectCaseOverlay'
 import { ProjectIndexDrawer } from '../projects/ProjectIndexDrawer'
@@ -8,11 +9,17 @@ import { preloadProjectImage } from '../projects/projectImageCache'
 import { ProjectsEditorialShowcase } from '../projects/ProjectsEditorialShowcase'
 import { SPIRAL_PROJECTS } from '../projects/spiralConfig'
 import { SpiralTypographyHud } from '../projects/SpiralTypographyHud'
+import { importWithRecovery } from '../../utils/reliability'
+import { detectWebGLSupport } from '../../utils/webglSupport'
 
 const ProjectsSpiralStage = lazy(() =>
-  import('../projects/ProjectsSpiralStage').then((mod) => ({
-    default: mod.ProjectsSpiralStage,
-  }))
+  importWithRecovery(
+    () =>
+      import('../projects/ProjectsSpiralStage').then((mod) => ({
+        default: mod.ProjectsSpiralStage,
+      })),
+    'ProjectsSpiralStage'
+  )
 )
 
 const PROJECT_COUNT = SPIRAL_PROJECTS.length
@@ -45,9 +52,11 @@ export function ProjectsSection() {
   const [isIndexOpen, setIsIndexOpen] = useState(false)
   const [openProjectIndex, setOpenProjectIndex] = useState<number | null>(null)
   const [openSlotIndex, setOpenSlotIndex] = useState<number | null>(null)
-  const [webglFailed, setWebglFailed] = useState(false)
+  const [webglFailed, setWebglFailed] = useState(() => !detectWebGLSupport())
   const [spiralActivated, setSpiralActivated] = useState(() =>
-    typeof window !== 'undefined' ? window.location.hash === '#projects' : false
+    typeof window !== 'undefined' && detectWebGLSupport()
+      ? window.location.hash === '#projects' || window.location.pathname === '/projects'
+      : false
   )
 
   const isCaseOpen = openProjectIndex !== null
@@ -297,25 +306,32 @@ export function ProjectsSection() {
         >
           <div ref={pinRef} className="vx-pin">
             {spiralActivated ? (
-              <Suspense fallback={<SpiralStagePlaceholder />}>
-                <ProjectsSpiralStage
-                  scrollProgressRef={scrollProgressRef}
-                  pointerClientRef={hoverPointerRef}
-                  openProjectIndex={openProjectIndex}
-                  openSlotIndex={openSlotIndex}
-                  slotRef={slotRef}
-                  isModalOpen={isCaseOpen}
-                  isIndexOpen={isIndexOpen}
-                  prefersReducedMotion={prefersReduced}
-                  onActiveProjectChange={setActiveIndex}
-                  onHoverProjectChange={setHoveredProjectIndex}
-                  onSelectSlot={handleOpenSlot}
-                  onProgressTick={handleProgressTick}
-                  onStageKeyDown={handleStageKeyDown}
-                  onWebGLUnavailable={() => setWebglFailed(true)}
-                  stageElementRef={stageElementRef}
-                />
-              </Suspense>
+              <ErrorBoundary
+                variant="webgl"
+                sectionLabel="ProjectsSpiral"
+                onError={() => setWebglFailed(true)}
+                fallback={<SpiralStagePlaceholder />}
+              >
+                <Suspense fallback={<SpiralStagePlaceholder />}>
+                  <ProjectsSpiralStage
+                    scrollProgressRef={scrollProgressRef}
+                    pointerClientRef={hoverPointerRef}
+                    openProjectIndex={openProjectIndex}
+                    openSlotIndex={openSlotIndex}
+                    slotRef={slotRef}
+                    isModalOpen={isCaseOpen}
+                    isIndexOpen={isIndexOpen}
+                    prefersReducedMotion={prefersReduced}
+                    onActiveProjectChange={setActiveIndex}
+                    onHoverProjectChange={setHoveredProjectIndex}
+                    onSelectSlot={handleOpenSlot}
+                    onProgressTick={handleProgressTick}
+                    onStageKeyDown={handleStageKeyDown}
+                    onWebGLUnavailable={() => setWebglFailed(true)}
+                    stageElementRef={stageElementRef}
+                  />
+                </Suspense>
+              </ErrorBoundary>
             ) : (
               <SpiralStagePlaceholder />
             )}

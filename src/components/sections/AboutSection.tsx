@@ -3,6 +3,7 @@ import { ArrowDownRight, Cpu, GraduationCap, MapPin, Sparkles } from 'lucide-rea
 import { useRef } from 'react'
 import { ABOUT_COPY, PORTFOLIO_PROFILE } from '../../data/portfolioData'
 import { HoloSurface } from '../common/HoloSurface'
+import { ResilientImage } from '../common/ResilientImage'
 import { AnimatedText } from '../motion/AnimatedText'
 import { FadeIn } from '../motion/FadeIn'
 import { Magnet } from '../motion/Magnet'
@@ -75,9 +76,10 @@ export function AboutSection() {
               <HoloSurface variant="chamfer" depth className="group p-2 sm:p-2.5">
                 <div className="relative aspect-[732/1024] w-full overflow-hidden bg-[#0B0B12]">
                   {/* Original Unaltered Portrait Photograph (Natural 732x1024 Proportions) */}
-                  <img
+                  <ResilientImage
                     src={ABOUT_COPY.portraitImage}
                     alt={`${PORTFOLIO_PROFILE.name} — ${PORTFOLIO_PROFILE.roleLine}`}
+                    fallbackLabel={`${PORTFOLIO_PROFILE.name} portrait`}
                     width={732}
                     height={1024}
                     loading="lazy"

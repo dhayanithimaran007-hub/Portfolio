@@ -97,7 +97,7 @@ export function ExploreBuildSection() {
                   key={item.number}
                   initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.08 }}
+                  viewport={{ once: true, amount: 'some' }}
                   transition={{ duration: 0.65, delay: idx * 0.07, ease: CINEMATIC_EASE }}
                   onMouseEnter={() => setActiveDomainIdx(idx)}
                   onFocus={() => setActiveDomainIdx(idx)}

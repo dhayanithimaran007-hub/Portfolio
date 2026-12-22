@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, FolderGit2, Maximize2, Sparkles, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { HoloSurface } from '../common/HoloSurface'
+import { ResilientImage } from '../common/ResilientImage'
 import { CINEMATIC_EASE } from '../motion/constants'
 import { Magnet } from '../motion/Magnet'
 import { preloadProjectImage } from './projectImageCache'
@@ -129,9 +130,10 @@ function ProjectPreviewFrame({
         </div>
 
         <div className={`relative ${aspectClassName} w-full overflow-hidden rounded-xl border border-[#302044] bg-[#050505] transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-[#B66AFF] group-hover:shadow-[0_0_34px_rgba(120,0,255,0.45)]`}>
-          <img
+          <ResilientImage
             key={imageSrc}
             src={imageSrc}
+            fallbackSrc={compactImageSrc}
             srcSet={compactImageSrc ? `${compactImageSrc} 640w, ${imageSrc} 1024w` : undefined}
             sizes="(max-width: 768px) 92vw, 680px"
             width={width}
@@ -202,7 +204,7 @@ export function ProjectsEditorialShowcase({
         <motion.div
           initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.08 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.7, ease: CINEMATIC_EASE }}
           className="flex flex-col justify-between gap-6 md:flex-row md:items-end"
         >
@@ -227,7 +229,7 @@ export function ProjectsEditorialShowcase({
         <motion.article
           initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.08 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.75, ease: CINEMATIC_EASE }}
           className="space-y-7 lg:space-y-8"
         >
@@ -372,7 +374,7 @@ export function ProjectsEditorialShowcase({
           <motion.article
             initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 26 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.08 }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.7, ease: CINEMATIC_EASE }}
             className="space-y-6 lg:col-span-7"
           >
@@ -422,7 +424,7 @@ export function ProjectsEditorialShowcase({
           <motion.article
             initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.08 }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.75, delay: 0.12, ease: CINEMATIC_EASE }}
             className="space-y-6 lg:col-span-5 lg:mt-10"
           >
@@ -470,7 +472,7 @@ export function ProjectsEditorialShowcase({
         <motion.article
           initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 26 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.7, ease: CINEMATIC_EASE }}
           className="grid grid-cols-1 items-center gap-10 border-t border-[#302044]/75 pt-10 lg:grid-cols-12 lg:gap-12"
         >
@@ -616,12 +618,14 @@ export function ProjectsEditorialShowcase({
 
                   return (
                     <div className="flex w-full items-center justify-center overflow-hidden rounded-xl border border-[#302044] bg-[#050505]">
-                      <img
+                      <ResilientImage
                         key={`${activeLightbox.project.id}-${useSecondary ? 'secondary' : 'primary'}-${lightboxSrc}`}
                         src={lightboxSrc}
+                        fallbackSrc={!useSecondary ? activeLightbox.project.compactImage : undefined}
                         width={useSecondary ? undefined : activeLightbox.project.imageWidth}
                         height={useSecondary ? undefined : activeLightbox.project.imageHeight}
                         alt={lightboxAlt}
+                        loading="eager"
                         decoding="async"
                         style={
                           useSecondary

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
+import { reportAppError } from '../../utils/reliability'
 import { getDragonQualityProfile } from '../dragon/deviceQuality'
 import { createProjectCardTexture, type ManagedCardTexture } from './cardArtCanvas'
 import { SPIRAL_PROJECTS, SPIRAL_SLOT_SPECS } from './spiralConfig'
@@ -179,11 +180,36 @@ export function ProjectsSpiralStage({
     renderer.domElement.style.display = 'block'
     renderer.domElement.style.width = '100%'
     renderer.domElement.style.height = '100%'
+    let isVisible = true
+    let isPageHidden = document.hidden
+    let contextLost = false
+    let contextLossTimer = 0
     const onContextLost = (e: Event) => {
       e.preventDefault()
-      callbacksRef.current.onWebGLUnavailable()
+      contextLost = true
+      reportAppError('webgl:spiral', 'WebGL context lost on Projects Spiral canvas')
+      if (isVisible && !isPageHidden && !contextLossTimer) {
+        contextLossTimer = window.setTimeout(() => {
+          contextLossTimer = 0
+          if (contextLost && !disposedStage) {
+            callbacksRef.current.onWebGLUnavailable()
+          }
+        }, 1600)
+      }
+    }
+    const onContextRestored = () => {
+      contextLost = false
+      if (contextLossTimer) {
+        window.clearTimeout(contextLossTimer)
+        contextLossTimer = 0
+      }
+      if (!disposedStage && isVisible && !isPageHidden && rafId === 0) {
+        lastTime = performance.now()
+        rafId = requestAnimationFrame(tick)
+      }
     }
     renderer.domElement.addEventListener('webglcontextlost', onContextLost, false)
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored, false)
     container.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
@@ -310,14 +336,19 @@ export function ProjectsSpiralStage({
     window.addEventListener('scroll', markContainerBoundsDirty, { passive: true })
 
     // Visibility & offscreen pausing to preserve hero dragon FPS
-    let isVisible = true
-    let isPageHidden = document.hidden
     const interObs = new IntersectionObserver(
       ([entry]) => {
         isVisible = Boolean(entry?.isIntersecting)
-        if (isVisible && !isPageHidden && rafId === 0) {
+        if (isVisible && !isPageHidden && !contextLost && rafId === 0) {
           lastTime = performance.now()
           rafId = requestAnimationFrame(tick)
+        } else if (isVisible && !isPageHidden && contextLost && !contextLossTimer) {
+          contextLossTimer = window.setTimeout(() => {
+            contextLossTimer = 0
+            if (contextLost && !disposedStage) {
+              callbacksRef.current.onWebGLUnavailable()
+            }
+          }, 1600)
         }
       },
       { rootMargin: '120px 0px' }
@@ -326,7 +357,10 @@ export function ProjectsSpiralStage({
 
     const onVisibilityChange = () => {
       isPageHidden = document.hidden
-      if (isVisible && !isPageHidden && rafId === 0) {
+      if (!isPageHidden && renderer.getContext().isContextLost()) {
+        contextLost = true
+      }
+      if (isVisible && !isPageHidden && !contextLost && rafId === 0) {
         lastTime = performance.now()
         rafId = requestAnimationFrame(tick)
       }
@@ -584,7 +618,7 @@ export function ProjectsSpiralStage({
     let dprScaledDown = false
 
     const tick = (now: number) => {
-      if (!isVisible || isPageHidden) {
+      if (!isVisible || isPageHidden || contextLost || disposedStage) {
         rafId = 0
         spiralFpsSec = 0
         spiralFpsFrames = 0
@@ -884,10 +918,17 @@ export function ProjectsSpiralStage({
         c.material.uniforms.uCoreWorld.value.copy(coreWorld)
       }
 
-      renderer.autoClear = false
-      renderer.clear()
-      renderer.render(bgScene, bgCam)
-      renderer.render(scene, camera)
+      try {
+        renderer.autoClear = false
+        renderer.clear()
+        renderer.render(bgScene, bgCam)
+        renderer.render(scene, camera)
+      } catch (err) {
+        reportAppError('webgl:spiral-render', err)
+        rafId = 0
+        callbacksRef.current.onWebGLUnavailable()
+        return
+      }
 
       rafId = requestAnimationFrame(tick)
     }
@@ -897,6 +938,7 @@ export function ProjectsSpiralStage({
     return () => {
       disposedStage = true
       if (hydrateTimer) window.clearTimeout(hydrateTimer)
+      if (contextLossTimer) window.clearTimeout(contextLossTimer)
       if (rafId) cancelAnimationFrame(rafId)
       resizeObs.disconnect()
       interObs.disconnect()
@@ -907,6 +949,7 @@ export function ProjectsSpiralStage({
       window.removeEventListener('pointerup', onPointerUp)
       container.removeEventListener('pointerleave', onPointerLeave)
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost)
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored)
 
       for (const c of cards) {
         scene.remove(c.mesh)

@@ -14,7 +14,7 @@ export function SectionHeader({ indexCode, heading, subtitle }: SectionHeaderPro
     <motion.div
       initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.7, ease: CINEMATIC_EASE }}
       className="mb-8 space-y-3 lg:mb-10"
     >

@@ -28,9 +28,12 @@ function getFontsReadyPromise(): Promise<void> {
     sharedFontsReadyPromise = Promise.resolve()
     return sharedFontsReadyPromise
   }
-  sharedFontsReadyPromise = Promise.allSettled([
-    document.fonts.load('800 30px "Anybody"'),
-    document.fonts.ready,
+  sharedFontsReadyPromise = Promise.race([
+    Promise.allSettled([
+      document.fonts.load('800 30px "Anybody"'),
+      document.fonts.ready,
+    ]),
+    new Promise<void>((resolve) => window.setTimeout(resolve, 1500)),
   ]).then(() => undefined)
   return sharedFontsReadyPromise
 }

@@ -22,7 +22,140 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <script>
+      (function () {
+        var RELOAD_KEY = 'dm_portfolio_boot_reload';
+        var BOOT_TIMEOUT_MS = 12000;
+        var watchdogId = 0;
+
+        var state = (window.__PORTFOLIO_BOOT__ = {
+          mounted: false,
+          startedAt: Date.now(),
+          errors: [],
+          markMounted: function () {
+            state.mounted = true;
+            if (watchdogId) {
+              clearTimeout(watchdogId);
+              watchdogId = 0;
+            }
+          },
+        });
+
+        function canAutoReload() {
+          try {
+            var raw = sessionStorage.getItem(RELOAD_KEY);
+            if (!raw) return true;
+            var parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed.ts !== 'number') return true;
+            if (Date.now() - parsed.ts > 60000) return true;
+            return (parsed.count || 0) < 1;
+          } catch (_e) {
+            return false;
+          }
+        }
+
+        function attemptBootReload() {
+          if (!canAutoReload()) return false;
+          try {
+            sessionStorage.setItem(
+              RELOAD_KEY,
+              JSON.stringify({ count: 1, ts: Date.now() })
+            );
+          } catch (_e) {
+            return false;
+          }
+          try {
+            var url = new URL(window.location.href);
+            url.searchParams.set('__cb', String(Date.now()));
+            window.location.replace(url.toString());
+          } catch (_e) {
+            window.location.reload();
+          }
+          return true;
+        }
+
+        function renderBootFallback(reason) {
+          if (state.mounted) return;
+          var root = document.getElementById('root');
+          if (!root || root.getAttribute('data-boot-fallback') === '1') return;
+          root.setAttribute('data-boot-fallback', '1');
+          root.innerHTML =
+            '<main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#050505;color:#F5F2FF;font-family:system-ui,-apple-system,sans-serif;">' +
+            '<div style="max-width:520px;width:100%;border:1px solid #302044;background:rgba(16,9,27,0.85);padding:28px;">' +
+            '<p style="margin:0 0 8px;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#B66AFF;">SYSTEM RECOVERY // DHAYANITHI MARAN</p>' +
+            '<h1 style="margin:0 0 12px;font-size:24px;line-height:1.2;color:#F5F2FF;">Unable to finish loading the portfolio assets.</h1>' +
+            '<p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#C4BCD6;">' +
+            String(reason || 'A cached deployment script or network request failed to load.') +
+            '</p>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:12px;">' +
+            '<button id="dm-boot-retry" type="button" style="cursor:pointer;border:1px solid #7800FF;background:#7800FF;color:#F5F2FF;padding:10px 18px;font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;">Retry Loading</button>' +
+            '<a href="mailto:dhayanithimaran.14@gmail.com" style="display:inline-flex;align-items:center;border:1px solid #302044;color:#D6B5FF;padding:10px 18px;font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;">Contact via Email</a>' +
+            '</div></div></main>';
+          var retryBtn = document.getElementById('dm-boot-retry');
+          if (retryBtn) {
+            retryBtn.addEventListener('click', function () {
+              try {
+                sessionStorage.removeItem(RELOAD_KEY);
+                var clean = new URL(window.location.href);
+                clean.searchParams.set('__cb', String(Date.now()));
+                window.location.replace(clean.toString());
+              } catch (_e) {
+                window.location.reload();
+              }
+            });
+          }
+        }
+
+        window.addEventListener(
+          'error',
+          function (event) {
+            if (state.mounted) return;
+            var target = event && event.target;
+            var isScriptOrCss =
+              target &&
+              (target.tagName === 'SCRIPT' ||
+                (target.tagName === 'LINK' && target.rel === 'stylesheet'));
+            if (isScriptOrCss) {
+              var src = target.src || target.href || 'unknown asset';
+              state.errors.push({
+                scope: 'boot-asset',
+                message: 'Failed to load asset: ' + src,
+                timestamp: new Date().toISOString(),
+              });
+              if (target.tagName === 'SCRIPT') {
+                if (!attemptBootReload()) {
+                  renderBootFallback('Required application script failed to load (' + src + '). Check your connection and retry.');
+                }
+              }
+              return;
+            }
+            if (event && event.message) {
+              state.errors.push({
+                scope: 'boot-window-error',
+                message: String(event.message),
+                timestamp: new Date().toISOString(),
+              });
+            }
+          },
+          true
+        );
+
+        watchdogId = setTimeout(function () {
+          if (!state.mounted) {
+            renderBootFallback('Loading is taking longer than expected due to slow or interrupted network connectivity.');
+          }
+        }, BOOT_TIMEOUT_MS);
+      })();
+    </script>
   </head>
   <body class="bg-[#050505] text-[#F5F2FF] antialiased selection:bg-[#7800FF]/35 selection:text-[#D6B5FF]">
     <div id="root"></div>

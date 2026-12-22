@@ -75,6 +75,7 @@ export function DragonParticles({
 
   // Reusable math objects (zero per-frame allocations)
   const raycaster = useMemo(() => new THREE.Raycaster(), [])
+  const rayNdcTmp = useMemo(() => new THREE.Vector2(), [])
   const worldHitTmp = useMemo(() => new THREE.Vector3(), [])
   const localHeadTmp = useMemo(() => new THREE.Vector3(), [])
   const localBodyTmp = useMemo(() => new THREE.Vector3(), [])
@@ -83,7 +84,6 @@ export function DragonParticles({
   const trailHeadRef = useRef(new THREE.Vector3(0, 0.05, 0.5))
   const trailBodyRef = useRef(new THREE.Vector3(0, -0.5, 0.2))
   const bodyVelTmp = useMemo(() => new THREE.Vector3(), [])
-  const headVelTmp = useMemo(() => new THREE.Vector3(), [])
   const cursorWorldTmp = useMemo(() => new THREE.Vector3(), [])
   const cursorRootTmp = useMemo(() => new THREE.Vector3(), [])
   const smoothCursorWorldRef = useRef(new THREE.Vector3(0, 0.1, 1.25))
@@ -392,7 +392,8 @@ export function DragonParticles({
 
       if (st.pointerDirty) {
         st.pointerDirty = false
-        raycaster.setFromCamera(st.ndc, camera)
+        rayNdcTmp.set(st.ndc.x, st.ndc.y)
+        raycaster.setFromCamera(rayNdcTmp, camera)
         const hits = raycaster.intersectObject(rayMesh, false)
         if (hits.length > 0) {
           cachedHitFoundRef.current = true
@@ -422,8 +423,14 @@ export function DragonParticles({
       } else {
         st.localHit.lerp(localHeadTmp, fastLerp)
       }
-      headVelTmp.subVectors(st.localHit, st.localPrevHit)
-      st.localVelocity.lerp(headVelTmp, 1 - Math.exp(-8.0 * dt))
+      st.localVelocity.lerp(
+        {
+          x: st.localHit.x - st.localPrevHit.x,
+          y: st.localHit.y - st.localPrevHit.y,
+          z: st.localHit.z - st.localPrevHit.z,
+        },
+        1 - Math.exp(-8.0 * dt)
+      )
       trailHeadRef.current.lerp(st.localHit, trailLerp)
 
       localBodyTmp.copy(worldHitTmp)
@@ -463,9 +470,9 @@ export function DragonParticles({
       }
     }
 
-    headMat.uniforms.uPointerLocal.value.copy(st.localHit)
+    headMat.uniforms.uPointerLocal.value.set(st.localHit.x, st.localHit.y, st.localHit.z)
     headMat.uniforms.uPointerTrailLocal.value.copy(trailHeadRef.current)
-    headMat.uniforms.uPointerVelLocal.value.copy(st.localVelocity)
+    headMat.uniforms.uPointerVelLocal.value.set(st.localVelocity.x, st.localVelocity.y, st.localVelocity.z)
     headMat.uniforms.uPointerActive.value = st.hoverEnergy
     headMat.uniforms.uPointerSpeed.value = Math.min(1.0, st.pointerSpeed)
 
@@ -556,9 +563,9 @@ export function DragonParticles({
       st.burstPending = false
     }
     headMat.uniforms.uBurstProgress.value = st.burstProgress
-    headMat.uniforms.uBurstCenter.value.copy(st.burstCenter)
+    headMat.uniforms.uBurstCenter.value.set(st.burstCenter.x, st.burstCenter.y, st.burstCenter.z)
     bodyMat.uniforms.uBurstProgress.value = st.burstProgress
-    bodyMat.uniforms.uBurstCenter.value.copy(st.burstCenter)
+    bodyMat.uniforms.uBurstCenter.value.set(st.burstCenter.x, st.burstCenter.y, st.burstCenter.z)
   })
 
   return (

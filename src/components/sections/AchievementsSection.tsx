@@ -48,7 +48,7 @@ export function AchievementsSection() {
                 key={item.id}
                 initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 26 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
+                viewport={{ once: true, amount: 'some' }}
                 transition={{ duration: 0.7, delay: idx * 0.1, ease: CINEMATIC_EASE }}
                 className={`group relative ${STAGGER_OFFSET_CLASSES[idx % STAGGER_OFFSET_CLASSES.length]}`}
               >

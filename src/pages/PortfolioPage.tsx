@@ -1,5 +1,15 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { lazy, Suspense, useCallback, useEffect, useRef } from 'react'
+import {
+  lazy,
+  startTransition,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import { ErrorBoundary } from '../components/common/ErrorBoundary'
 import { DragonInteraction } from '../components/dragon/DragonInteraction'
 import { Footer } from '../components/layout/Footer'
 import { HeroSection } from '../components/layout/HeroSection'
@@ -13,22 +23,87 @@ import { ExploreBuildSection } from '../components/sections/ExploreBuildSection'
 import { ProjectsSection } from '../components/sections/ProjectsSection'
 import { SkillsSection } from '../components/sections/SkillsSection'
 import { TechnicalLeadershipSection } from '../components/sections/TechnicalLeadershipSection'
+import { NAV_ITEMS } from '../data/portfolioData'
 import { useDragonInteraction } from '../hooks/useDragonInteraction'
+import { importWithRecovery } from '../utils/reliability'
+import { detectWebGLSupport } from '../utils/webglSupport'
 
 const DragonScene = lazy(() =>
-  import('../components/dragon/DragonScene').then((mod) => ({
-    default: mod.DragonScene,
-  }))
+  importWithRecovery(
+    () =>
+      import('../components/dragon/DragonScene').then((mod) => ({
+        default: mod.DragonScene,
+      })),
+    'DragonScene'
+  )
 )
+
+const VALID_SECTION_IDS = new Set(['hero', ...NAV_ITEMS.map((item) => item.sectionId)])
+
+function DragonHeroBackdrop({ statusLabel }: { statusLabel?: string }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden bg-gradient-to-b from-[#050505] via-[#10091B]/45 to-[#050505]">
+      <div className="dragon-stage-glow absolute inset-0" />
+      <div className="relative flex h-full w-full flex-col items-center justify-center px-6">
+        <div
+          className="h-64 w-64 rounded-full opacity-45 blur-3xl"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(120,0,255,0.42) 0%, rgba(182,106,255,0.16) 55%, transparent 75%)',
+          }}
+        />
+        {statusLabel ? (
+          <span className="font-tech mt-6 text-[10px] tracking-[0.26em] uppercase text-[#B66AFF]/85">
+            {statusLabel}
+          </span>
+        ) : null}
+      </div>
+    </div>
+  )
+}
 
 export function PortfolioPage() {
   const heroStageWrapperRef = useRef<HTMLDivElement>(null)
   const hoverLabelElRef = useRef<HTMLSpanElement | null>(null)
   const scrollProgressRef = useRef(0)
   const prefersReduced = useReducedMotion()
+  const webglSupported = useMemo(() => detectWebGLSupport(), [])
+  const [dragonBootReady, setDragonBootReady] = useState(false)
 
   const { stateRef, handlePointerMove, handlePointerLeave, triggerBurst } =
     useDragonInteraction()
+
+  // Prioritize first paint of Hero typography and navigation before initializing Three.js & 60k SDF buffers
+  useEffect(() => {
+    if (!webglSupported) return
+    let rafId = requestAnimationFrame(() => {
+      rafId = 0
+      startTransition(() => {
+        setDragonBootReady(true)
+      })
+    })
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId)
+    }
+  }, [webglSupported])
+
+  // Support direct route URLs (e.g. /projects, /about) & hash links cleanly after Vercel SPA rewrite
+  useEffect(() => {
+    const hashTarget = window.location.hash.replace('#', '')
+    const pathSegment = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase()
+    const targetId = VALID_SECTION_IDS.has(hashTarget)
+      ? hashTarget
+      : VALID_SECTION_IDS.has(pathSegment)
+        ? pathSegment
+        : null
+
+    if (!targetId || targetId === 'hero') return
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(targetId)
+      el?.scrollIntoView({ behavior: 'auto', block: 'start' })
+    }, 60)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   // Imperative DOM-level hover feedback keeps zero React re-renders across the page tree
   const handleDragonHoverChange = useCallback((hovering: boolean) => {
@@ -80,22 +155,26 @@ export function PortfolioPage() {
             id="dragon-stage"
             className="hero-render absolute inset-0"
           >
-            <Suspense
-              fallback={
-                <div className="absolute inset-0 flex items-center justify-center bg-[#050505]">
-                  <span className="font-tech text-[10px] tracking-[0.26em] uppercase text-[#B66AFF]/85">
-                    INITIALIZING PARTICLE DRAGON MATRIX...
-                  </span>
-                </div>
-              }
-            >
-              <DragonScene
-                interactionRef={stateRef}
-                isLoginOpen={false}
-                scrollProgressRef={scrollProgressRef}
-                onDragonHoverChange={handleDragonHoverChange}
-              />
-            </Suspense>
+            {webglSupported && dragonBootReady ? (
+              <ErrorBoundary
+                variant="webgl"
+                sectionLabel="DragonHero"
+                fallback={<DragonHeroBackdrop />}
+              >
+                <Suspense
+                  fallback={<DragonHeroBackdrop statusLabel="INITIALIZING PARTICLE DRAGON MATRIX..." />}
+                >
+                  <DragonScene
+                    interactionRef={stateRef}
+                    isLoginOpen={false}
+                    scrollProgressRef={scrollProgressRef}
+                    onDragonHoverChange={handleDragonHoverChange}
+                  />
+                </Suspense>
+              </ErrorBoundary>
+            ) : (
+              <DragonHeroBackdrop />
+            )}
           </motion.div>
 
           <HeroSection hoverLabelRef={hoverLabelElRef} />
@@ -107,20 +186,37 @@ export function PortfolioPage() {
           />
         </div>
 
-        {/* Editorial About with character-by-character scroll reveal & corner parallax */}
-        <AboutSection />
+        <ErrorBoundary variant="section" sectionLabel="About">
+          <AboutSection />
+        </ErrorBoundary>
 
-        {/* Contrasting Section: What I Explore & Build */}
-        <ExploreBuildSection />
+        <ErrorBoundary variant="section" sectionLabel="Explore & Build">
+          <ExploreBuildSection />
+        </ErrorBoundary>
 
-        {/* Sticky 3D Spiral & Selected Systems Project Architecture */}
-        <ProjectsSection />
+        <ErrorBoundary variant="section" sectionLabel="Projects">
+          <ProjectsSection />
+        </ErrorBoundary>
 
-        <AchievementsSection />
-        <TechnicalLeadershipSection />
-        <ExperienceSection />
-        <SkillsSection />
-        <ContactSection />
+        <ErrorBoundary variant="section" sectionLabel="Achievements">
+          <AchievementsSection />
+        </ErrorBoundary>
+
+        <ErrorBoundary variant="section" sectionLabel="Technical Leadership">
+          <TechnicalLeadershipSection />
+        </ErrorBoundary>
+
+        <ErrorBoundary variant="section" sectionLabel="Experience">
+          <ExperienceSection />
+        </ErrorBoundary>
+
+        <ErrorBoundary variant="section" sectionLabel="Skills">
+          <SkillsSection />
+        </ErrorBoundary>
+
+        <ErrorBoundary variant="section" sectionLabel="Contact">
+          <ContactSection />
+        </ErrorBoundary>
       </main>
 
       <Footer />

@@ -1,23 +1,90 @@
 import { useCallback, useEffect, useRef } from 'react'
-import * as THREE from 'three'
+
+export interface Vec2Data {
+  x: number
+  y: number
+  set: (x: number, y: number) => Vec2Data
+  copy: (v: { x: number; y: number }) => Vec2Data
+}
+
+export interface Vec3Data {
+  x: number
+  y: number
+  z: number
+  set: (x: number, y: number, z: number) => Vec3Data
+  copy: (v: { x: number; y: number; z: number }) => Vec3Data
+  lerp: (v: { x: number; y: number; z: number }, alpha: number) => Vec3Data
+  multiplyScalar: (s: number) => Vec3Data
+}
+
+function createVec2(x = 0, y = 0): Vec2Data {
+  const vec: Vec2Data = {
+    x,
+    y,
+    set(nx, ny) {
+      vec.x = nx
+      vec.y = ny
+      return vec
+    },
+    copy(other) {
+      vec.x = other.x
+      vec.y = other.y
+      return vec
+    },
+  }
+  return vec
+}
+
+function createVec3(x = 0, y = 0, z = 0): Vec3Data {
+  const vec: Vec3Data = {
+    x,
+    y,
+    z,
+    set(nx, ny, nz) {
+      vec.x = nx
+      vec.y = ny
+      vec.z = nz
+      return vec
+    },
+    copy(other) {
+      vec.x = other.x
+      vec.y = other.y
+      vec.z = other.z
+      return vec
+    },
+    lerp(other, alpha) {
+      vec.x += (other.x - vec.x) * alpha
+      vec.y += (other.y - vec.y) * alpha
+      vec.z += (other.z - vec.z) * alpha
+      return vec
+    },
+    multiplyScalar(s) {
+      vec.x *= s
+      vec.y *= s
+      vec.z *= s
+      return vec
+    },
+  }
+  return vec
+}
 
 export interface DragonInteractionState {
-  ndc: THREE.Vector2
-  prevNdc: THREE.Vector2
+  ndc: Vec2Data
+  prevNdc: Vec2Data
   pointerSpeed: number
   pointerInWindow: boolean
   pointerDirty: boolean
   isHoveringDragon: boolean
   hoverEnergy: number
   cursorGlowEnergy: number
-  localHit: THREE.Vector3
-  localPrevHit: THREE.Vector3
-  localVelocity: THREE.Vector3
+  localHit: Vec3Data
+  localPrevHit: Vec3Data
+  localVelocity: Vec3Data
   hasValidHit: boolean
   burstPending: boolean
   burstActive: boolean
   burstProgress: number
-  burstCenter: THREE.Vector3
+  burstCenter: Vec3Data
   reducedMotion: boolean
 }
 
@@ -31,22 +98,22 @@ interface StageBoundsCache {
 
 export function useDragonInteraction() {
   const stateRef = useRef<DragonInteractionState>({
-    ndc: new THREE.Vector2(0, 0),
-    prevNdc: new THREE.Vector2(0, 0),
+    ndc: createVec2(0, 0),
+    prevNdc: createVec2(0, 0),
     pointerSpeed: 0,
     pointerInWindow: false,
     pointerDirty: false,
     isHoveringDragon: false,
     hoverEnergy: 0,
     cursorGlowEnergy: 0,
-    localHit: new THREE.Vector3(0, 0.05, 0.5),
-    localPrevHit: new THREE.Vector3(0, 0.05, 0.5),
-    localVelocity: new THREE.Vector3(),
+    localHit: createVec3(0, 0.05, 0.5),
+    localPrevHit: createVec3(0, 0.05, 0.5),
+    localVelocity: createVec3(),
     hasValidHit: false,
     burstPending: false,
     burstActive: false,
     burstProgress: 0,
-    burstCenter: new THREE.Vector3(0, 0.05, 0.5),
+    burstCenter: createVec3(0, 0.05, 0.5),
     reducedMotion: false,
   })
 

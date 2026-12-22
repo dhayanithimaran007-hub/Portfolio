@@ -55,7 +55,7 @@ export function SkillsSection() {
           <motion.div
             initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.12 }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.7, ease: CINEMATIC_EASE }}
             className="flex-1 space-y-3.5"
           >
@@ -144,7 +144,7 @@ export function SkillsSection() {
                 layout
                 initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
+                viewport={{ once: true, amount: 'some' }}
                 transition={{ duration: 0.6, delay: idx * 0.06, ease: CINEMATIC_EASE }}
                 className={spanClass}
               >

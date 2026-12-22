@@ -1,6 +1,7 @@
 import { ArrowUpRight, ChevronLeft, ChevronRight, FolderGit2, Info, Sparkles, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { HoloSurface } from '../common/HoloSurface'
+import { ResilientImage } from '../common/ResilientImage'
 import { SPIRAL_PROJECTS } from './spiralConfig'
 import { preloadProjectImage } from './projectImageCache'
 
@@ -141,9 +142,10 @@ export function ProjectCaseOverlay({
       <div ref={slotRef} className="vx-case-slot">
         {webglFailed && isOpen ? (
           <HoloSurface variant="plane" className="flex h-full w-full items-center justify-center p-4">
-            <img
+            <ResilientImage
               key={`${project.id}-${previewMode}-${activePreviewSrc}`}
               src={activePreviewSrc}
+              fallbackSrc={previewMode === 'primary' ? project.compactImage : undefined}
               srcSet={
                 previewMode === 'primary' && project.compactImage
                   ? `${project.compactImage} 640w, ${project.primaryImage} 1024w`
@@ -153,6 +155,7 @@ export function ProjectCaseOverlay({
               width={previewMode === 'primary' ? project.imageWidth : undefined}
               height={previewMode === 'primary' ? project.imageHeight : undefined}
               alt={activePreviewAlt}
+              loading="eager"
               decoding="async"
               className="h-full max-h-full w-full max-w-[1024px] object-contain"
             />
@@ -371,9 +374,10 @@ export function ProjectCaseOverlay({
                   !hasSecondaryPreview && project.id === 'sentinelai' ? 'aspect-[1366/640]' : 'aspect-[19/10]'
                 } overflow-hidden rounded-lg border border-[#302044] bg-[#050505] transition-all duration-300 hover:border-[#B66AFF] hover:shadow-[0_0_22px_rgba(120,0,255,0.35)]`}
               >
-                <img
+                <ResilientImage
                   key={`thumb-${project.id}-${previewMode}-${activePreviewSrc}`}
                   src={activePreviewSrc}
+                  fallbackSrc={previewMode === 'primary' ? project.compactImage : undefined}
                   srcSet={
                     previewMode === 'primary' && project.compactImage
                       ? `${project.compactImage} 640w, ${project.primaryImage} 1024w`
@@ -382,7 +386,7 @@ export function ProjectCaseOverlay({
                   sizes="(max-width: 768px) 90vw, 420px"
                   width={previewMode === 'primary' ? project.imageWidth : undefined}
                   height={previewMode === 'primary' ? project.imageHeight : undefined}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                   alt={activePreviewAlt}
                   className="h-full w-full object-contain"

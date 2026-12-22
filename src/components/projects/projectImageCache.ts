@@ -1,3 +1,5 @@
+import { reportAppError } from '../../utils/reliability'
+
 const resolvedImageCache = new Map<string, HTMLImageElement>()
 const pendingImageCache = new Map<string, Promise<HTMLImageElement | null>>()
 
@@ -9,22 +11,8 @@ export function getCachedProjectImageSync(src: string): HTMLImageElement | null 
   return resolvedImageCache.get(src) ?? null
 }
 
-/**
- * Single-flight cached image loader using async decoding. Concurrent callers
- * requesting the same URL share one network request and one decode promise.
- */
-export function loadCachedProjectImage(src: string): Promise<HTMLImageElement | null> {
-  const existing = resolvedImageCache.get(src)
-  if (existing) {
-    return Promise.resolve(existing)
-  }
-
-  const pending = pendingImageCache.get(src)
-  if (pending) {
-    return pending
-  }
-
-  const promise = new Promise<HTMLImageElement | null>((resolve) => {
+function loadOnce(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
     const img = new Image()
     img.crossOrigin = 'anonymous'
     img.decoding = 'async'
@@ -33,10 +21,6 @@ export function loadCachedProjectImage(src: string): Promise<HTMLImageElement | 
     const finalize = (result: HTMLImageElement | null) => {
       if (settled) return
       settled = true
-      pendingImageCache.delete(src)
-      if (result) {
-        resolvedImageCache.set(src, result)
-      }
       resolve(result)
     }
 
@@ -57,6 +41,39 @@ export function loadCachedProjectImage(src: string): Promise<HTMLImageElement | 
 
     img.src = src
   })
+}
+
+/**
+ * Single-flight cached image loader using async decoding with single transient retry.
+ * Concurrent callers requesting the same URL share one network request and one decode promise.
+ */
+export function loadCachedProjectImage(src: string): Promise<HTMLImageElement | null> {
+  const existing = resolvedImageCache.get(src)
+  if (existing) {
+    return Promise.resolve(existing)
+  }
+
+  const pending = pendingImageCache.get(src)
+  if (pending) {
+    return pending
+  }
+
+  const promise = (async () => {
+    let loaded = await loadOnce(src)
+    if (!loaded && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+      await new Promise((r) => window.setTimeout(r, 450))
+      loaded = await loadOnce(src)
+    }
+
+    pendingImageCache.delete(src)
+    if (loaded) {
+      resolvedImageCache.set(src, loaded)
+      return loaded
+    }
+
+    reportAppError('project-image-cache', `Failed to load cached project texture image: ${src}`)
+    return null
+  })()
 
   pendingImageCache.set(src, promise)
   return promise
