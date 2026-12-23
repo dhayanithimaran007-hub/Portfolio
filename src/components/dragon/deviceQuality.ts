@@ -66,14 +66,14 @@ export function getDragonQualityProfile(
       isPortrait: false,
       isTouchPrimary: false,
       prefersReducedMotion: false,
-      initialParticleCount: 42000,
-      maxParticleCount: 64000,
-      minParticleCount: 22000,
-      stepParticleCount: 4500,
+      initialParticleCount: 84000,
+      maxParticleCount: 128000,
+      minParticleCount: 44000,
+      stepParticleCount: 9000,
       initialEmberCount: 340,
       maxEmberCount: 540,
       minEmberCount: 160,
-      particleCount: 42000,
+      particleCount: 84000,
       emberCount: 340,
       maxDpr: 1.75,
       initialQualityLevel: 'medium',
@@ -98,8 +98,8 @@ export function getDragonQualityProfile(
 
   if (deviceClass === 'mobile') {
     const ultraConstrained = cores <= 4 || memoryGb < 4 || nativeDpr >= 3
-    const initialParticleCount = ultraConstrained ? 12000 : 15000
-    const maxParticleCount = ultraConstrained ? 24000 : 30000
+    const initialParticleCount = ultraConstrained ? 24000 : 30000
+    const maxParticleCount = ultraConstrained ? 48000 : 60000
     const initialEmberCount = ultraConstrained ? 80 : 110
     const maxEmberCount = ultraConstrained ? 160 : 210
 
@@ -111,8 +111,8 @@ export function getDragonQualityProfile(
       prefersReducedMotion,
       initialParticleCount,
       maxParticleCount,
-      minParticleCount: ultraConstrained ? 8000 : 9500,
-      stepParticleCount: ultraConstrained ? 2000 : 2500,
+      minParticleCount: ultraConstrained ? 16000 : 19000,
+      stepParticleCount: ultraConstrained ? 4000 : 5000,
       initialEmberCount,
       maxEmberCount,
       minEmberCount: ultraConstrained ? 40 : 60,
@@ -126,8 +126,8 @@ export function getDragonQualityProfile(
   }
 
   if (deviceClass === 'tablet') {
-    const initialParticleCount = isLowEndHardware ? 18000 : 22000
-    const maxParticleCount = isLowEndHardware ? 32000 : 40000
+    const initialParticleCount = isLowEndHardware ? 36000 : 44000
+    const maxParticleCount = isLowEndHardware ? 64000 : 80000
     const initialEmberCount = isLowEndHardware ? 150 : 185
     const maxEmberCount = isLowEndHardware ? 260 : 320
 
@@ -139,8 +139,8 @@ export function getDragonQualityProfile(
       prefersReducedMotion,
       initialParticleCount,
       maxParticleCount,
-      minParticleCount: 12000,
-      stepParticleCount: 3000,
+      minParticleCount: 24000,
+      stepParticleCount: 6000,
       initialEmberCount,
       maxEmberCount,
       minEmberCount: 90,
@@ -154,8 +154,8 @@ export function getDragonQualityProfile(
   }
 
   if (deviceClass === 'laptop') {
-    const initialParticleCount = isLowEndHardware ? 26000 : 34000
-    const maxParticleCount = isLowEndHardware ? 44000 : 54000
+    const initialParticleCount = isLowEndHardware ? 52000 : 68000
+    const maxParticleCount = isLowEndHardware ? 88000 : 108000
     const initialEmberCount = isLowEndHardware ? 220 : 280
     const maxEmberCount = isLowEndHardware ? 360 : 450
 
@@ -167,8 +167,8 @@ export function getDragonQualityProfile(
       prefersReducedMotion,
       initialParticleCount,
       maxParticleCount,
-      minParticleCount: 18000,
-      stepParticleCount: 4000,
+      minParticleCount: 36000,
+      stepParticleCount: 8000,
       initialEmberCount,
       maxEmberCount,
       minEmberCount: 130,
@@ -182,8 +182,8 @@ export function getDragonQualityProfile(
   }
 
   // Desktop (>= 1440px, fine pointer)
-  const initialParticleCount = isLowEndHardware ? 32000 : 42000
-  const maxParticleCount = isLowEndHardware ? 50000 : 64000
+  const initialParticleCount = isLowEndHardware ? 64000 : 84000
+  const maxParticleCount = isLowEndHardware ? 100000 : 128000
   const initialEmberCount = isLowEndHardware ? 260 : 340
   const maxEmberCount = isLowEndHardware ? 420 : 540
 
@@ -195,8 +195,8 @@ export function getDragonQualityProfile(
     prefersReducedMotion,
     initialParticleCount,
     maxParticleCount,
-    minParticleCount: 22000,
-    stepParticleCount: 4500,
+    minParticleCount: 44000,
+    stepParticleCount: 9000,
     initialEmberCount,
     maxEmberCount,
     minEmberCount: 160,
